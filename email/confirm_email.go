@@ -1,8 +1,6 @@
 package email
 
 import (
-	"path"
-
 	"github.com/goplease-game/content-server/app"
 )
 
@@ -30,6 +28,6 @@ func (c ConfirmEmail) Variables() map[string]any {
 		"username":    c.Username,
 		"email":       c.Email,
 		"code":        c.Code,
-		"confirm_url": path.Join(app.Config().Server.Addr, "/users/confirm-email/"),
+		"confirm_url": app.ServerURL("/users/confirm-email/"),
 	}
 }
