@@ -102,7 +102,7 @@ jobs:
             client_id: "${{ secrets.GH_CLIENT_ID }}"
             client_secret: "${{ secrets.GH_CLIENT_SECRET }}"
 
-          admins: ["019c7a4b-1931-7adb-8e21-70044db68daf"]
+          admins: ${{ secrets.PROJECT_ADMINS }}
           EOF
 
       - name: Upload files to droplet

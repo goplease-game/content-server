@@ -136,6 +136,7 @@ func Config() *ConfigT {
 			panic(err)
 		}
 
+		// TODO: this is confusing assign to var that is from another context
 		serverURL, err = url.Parse(conf.Server.Addr)
 		if err != nil {
 			panic(err)
