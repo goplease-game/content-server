@@ -32,6 +32,7 @@ linters:
     - nilnil
     - contextcheck
     - mnd
+    - noinlineerr
 
   exclusions:
     # Mode of the generated files analysis.

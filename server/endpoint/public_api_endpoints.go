@@ -31,4 +31,8 @@ func (r *Router) PublicAPIEndpoints() {
 	// change requests
 	r.Group("/change-requests/").
 		GET("/{id}/diff/", r.handler.GetChangeRequestDiff)
+
+	// device auth
+	r.POST("/device-auth/code/", r.handler.CreateDeviceAuthRequest)
+	r.POST("/device-auth/consume/", r.handler.ConsumeDeviceAuthRequest)
 }

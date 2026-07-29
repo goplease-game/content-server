@@ -62,6 +62,8 @@ jobs:
             api_base_path: api
             addr: "https://game.gopl.dev/"
             autocert_hosts: ""
+          
+          device_auth_ttl_minutes: 10
 
           email:
             driver: smtp

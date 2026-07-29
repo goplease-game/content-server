@@ -28,4 +28,7 @@ func (r *Router) ProtectedAPIEndpoints() {
 		GET("/", r.handler.FilterChangeRequests).
 		PUT("/{id}/apply/", r.handler.ApplyChangeRequest).
 		PUT("/{id}/reject/", r.handler.RejectChangeRequest)
+
+	r.POST("/device-auth/{code}/approve/", r.handler.ApproveDeviceAuthRequest)
+	r.POST("/device-auth/{code}/deny/", r.handler.DenyDeviceAuthRequest)
 }

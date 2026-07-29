@@ -506,6 +506,12 @@ func (h *Handler) OAuthComplete(w http.ResponseWriter, r *http.Request) {
 
 	setSessionCookie(w, token)
 
+	cookie, err := r.Cookie(deviceAuthCookieName)
+	if err == nil && cookie.Value != "" {
+		http.Redirect(w, r, "/device-auth/"+cookie.Value+"/", http.StatusSeeOther)
+		return
+	}
+
 	http.Redirect(w, r, "/", http.StatusFound)
 }
 

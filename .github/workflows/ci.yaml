@@ -70,6 +70,8 @@ jobs:
             port: 8080
             api_base_path: api
             addr: "http://127.0.0.1:8080/"
+          
+          device_auth_ttl_minutes: 10
 
           email:
             driver: test

@@ -15,6 +15,9 @@ func (r *Router) PublicWebEndpoints() {
 	r.GET("/auth/{provider}/", r.handler.OAuthStart)
 	r.GET("/auth/{provider}/callback/", r.handler.OAuthComplete)
 
+	// device auth
+	r.GET("/device-auth/{code}/", r.handler.AuthDeviceStart)
+
 	// files
 	r.Group("files/{id}").
 		GET("/", r.handler.RenderFile)

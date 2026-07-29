@@ -73,6 +73,8 @@ db:
   # Enables SQL query logging.
   log_queries: true
 
+device_auth_ttl_minutes: 10
+
 # Email configuration
 email:
   # Email delivery driver.

@@ -16,6 +16,7 @@ import (
 	"github.com/goplease-game/content-server/worker/cleanup_expired_user_sessions"
 	"github.com/goplease-game/content-server/worker/delete_temp_files"
 	"github.com/goplease-game/content-server/worker/delete_unconfirmed_users"
+	expiredeviceauthrequests "github.com/goplease-game/content-server/worker/expire_device_auth_requests"
 )
 
 // List of registered jobs.
@@ -26,6 +27,7 @@ var jobs = []Job{
 	cleanupexpiredusersessions.NewJob(),
 	cleanupdeletedusers.NewJob(),
 	deletetempfiles.NewJob(),
+	expiredeviceauthrequests.NewJob(),
 }
 
 // Job defines the interface for a background worker job.

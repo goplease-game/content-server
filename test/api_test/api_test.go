@@ -442,7 +442,6 @@ func (q Query) String(t *testing.T) string {
 	return res
 }
 
-// forgive me, mother.
 func pf(path string, args ...any) string {
 	return fmt.Sprintf(path, args...)
 }

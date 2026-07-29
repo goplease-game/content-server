@@ -37,7 +37,8 @@ type ConfigT struct {
 		LogQueries bool   `yaml:"log_queries"`
 	} `yaml:"db"`
 
-	GameServerAuthToken string `yaml:"game_server_auth_token"`
+	GameServerAuthToken  string `yaml:"game_server_auth_token"`
+	DeviceAuthTTLMinutes int    `yaml:"device_auth_ttl_minutes"`
 
 	Tracing struct {
 		Enabled bool `yaml:"enabled"`
