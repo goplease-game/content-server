@@ -105,7 +105,7 @@ type ConsumeDeviceAuthRequestResult struct {
 // time it observes an approved request, issues a session token and marks
 // the request as consumed so the token cannot be reissued on a later poll.
 func (s *Service) ConsumeDeviceAuthRequest(ctx context.Context, code string) (res ConsumeDeviceAuthRequestResult, err error) {
-	ctx, span := s.tracer.Start(ctx, "CreateDeviceAuthRequest")
+	ctx, span := s.tracer.Start(ctx, "ConsumeDeviceAuthRequest")
 	defer span.End()
 
 	req, err := s.db.FindDeviceAuthRequestByDeviceCode(ctx, code)

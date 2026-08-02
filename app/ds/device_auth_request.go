@@ -43,11 +43,11 @@ type DeviceAuthRequest struct {
 
 	// DeviceCode is the long, cryptographically random secret used only by
 	// the polling client. Never shown to the user or exposed in the browser.
-	DeviceCode string `json:"device_code"`
+	DeviceCode string `json:"-"`
 
 	// UserCode is the short, human-readable code shown to the user and used
 	// on the approval page URL.
-	UserCode string `json:"user_code"`
+	UserCode string `json:"-"`
 
 	// Status is the current lifecycle state of the request.
 	Status DeviceAuthRequestStatus `json:"-"`

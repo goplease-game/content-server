@@ -23,17 +23,16 @@ const (
 )
 
 func TestDeviceAuthCreate(t *testing.T) {
-	req := request.CreateDeviceAuthRequest{
-		ClientInfo: "go, please client on Windows",
-	}
-
-	var resp ds.DeviceAuthRequest
+	ua := "goplease-client on Windows at HomePC"
+	var resp response.NewDeviceAuth
 	Request(t, RequestArgs{
 		method:       http.MethodPost,
 		path:         deviceAuthCodePath,
-		body:         req,
 		bindResponse: &resp,
 		assertStatus: http.StatusOK,
+		headers: map[string]string{
+			"User-Agent": ua,
+		},
 	})
 
 	assert.NotEmpty(t, resp.DeviceCode)
@@ -44,7 +43,7 @@ func TestDeviceAuthCreate(t *testing.T) {
 		"user_code":   resp.UserCode,
 		"device_code": resp.DeviceCode,
 		"status":      ds.DeviceAuthRequestStatusPending,
-		"client_info": req.ClientInfo,
+		"client_info": ua,
 	})
 
 	t.Run("codes are unique across requests", func(t *testing.T) {
@@ -52,7 +51,6 @@ func TestDeviceAuthCreate(t *testing.T) {
 		Request(t, RequestArgs{
 			method:       http.MethodPost,
 			path:         deviceAuthCodePath,
-			body:         req,
 			bindResponse: &resp2,
 			assertStatus: http.StatusOK,
 		})
@@ -165,6 +163,7 @@ func TestDeviceAuthConsume(t *testing.T) {
 	t.Run("approved request returns token exactly once", func(t *testing.T) {
 		authReq := create(t, ds.DeviceAuthRequest{
 			Status: ds.DeviceAuthRequestStatusApproved,
+			UserID: user.ID,
 		})
 
 		var resp service.ConsumeDeviceAuthRequestResult

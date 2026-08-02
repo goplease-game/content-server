@@ -1,14 +1,20 @@
 package handler
 
 import (
+	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/goplease-game/content-server/app"
 	"github.com/goplease-game/content-server/app/ds"
 	"github.com/goplease-game/content-server/frontend/layout"
 	"github.com/goplease-game/content-server/frontend/page"
 	"github.com/goplease-game/content-server/server/request"
+	"github.com/goplease-game/content-server/server/response"
+	"github.com/mileusna/useragent"
 )
+
+const goPleaseClientUAPrefix = "goplease-client"
 
 // CreateDeviceAuthRequest creates a new device authorization request and
 // returns its device_code/user_code pair for the polling client to use.
@@ -16,19 +22,20 @@ func (h *Handler) CreateDeviceAuthRequest(w http.ResponseWriter, r *http.Request
 	ctx, span := h.tracer.Start(r.Context(), "CreateDeviceAuthRequest")
 	defer span.End()
 
-	var req request.CreateDeviceAuthRequest
-	res := handleJSON(w, r, &req)
-	if res.Aborted() {
-		return
-	}
-
-	authReq, err := h.service.CreateDeviceAuthRequest(ctx, req.ClientInfo)
+	clientInfo := clientInfoFromRequest(r)
+	req, err := h.service.CreateDeviceAuthRequest(ctx, clientInfo)
 	if err != nil {
-		res.Abort(err)
+		Abort(w, r, err)
 		return
 	}
 
-	res.jsonOK(authReq)
+	resp := response.NewDeviceAuth{
+		DeviceCode:      req.DeviceCode,
+		UserCode:        req.UserCode,
+		VerificationURI: fmt.Sprintf("%s/device-auth/%s/", app.Config().Server.Addr, req.DeviceCode),
+	}
+
+	jsonOK(w, resp)
 }
 
 // ConsumeDeviceAuthRequest is polled by the client using its device_code to
@@ -130,4 +137,23 @@ func (h *Handler) AuthDeviceStart(w http.ResponseWriter, r *http.Request) {
 		Title: "Authorize device",
 		Body:  page.DeviceAuthConfirm(req),
 	}))
+}
+
+func clientInfoFromRequest(r *http.Request) string {
+	const maxLen = 200
+	truncate := func(s string) string {
+		if len(s) <= maxLen {
+			return s
+		}
+		return s[:maxLen] + "…"
+	}
+
+	ua := r.UserAgent()
+
+	if strings.HasPrefix(ua, goPleaseClientUAPrefix) {
+		return truncate(ua)
+	}
+
+	parsed := useragent.Parse(ua)
+	return fmt.Sprintf("%s %s at %s", parsed.Name, parsed.Version, r.Host)
 }
