@@ -32,7 +32,7 @@ func (h *Handler) CreateDeviceAuthRequest(w http.ResponseWriter, r *http.Request
 	resp := response.NewDeviceAuth{
 		DeviceCode:      req.DeviceCode,
 		UserCode:        req.UserCode,
-		VerificationURI: fmt.Sprintf("%s/device-auth/%s/", app.Config().Server.Addr, req.DeviceCode),
+		VerificationURI: fmt.Sprintf("%s/device-auth/%s/", app.Config().Server.Addr, req.UserCode),
 	}
 
 	jsonOK(w, resp)
