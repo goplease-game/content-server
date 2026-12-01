@@ -46,20 +46,20 @@ func DeviceAuthConfirm(req *ds.DeviceAuthRequest) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\"><h1 class=\"text-3xl pb-4\">Authorize device</h1><div class=\"bg-base-100 card-body shadow-md\"><p class=\"text-red-500\" x-text=\"error\" x-show=\"error !== ''\"></p><div role=\"alert\" class=\"alert alert-success\" x-show=\"result === 'approve'\" x-cloak><div><h3 class=\"font-bold\">You're signed in!</h3><p>You can close this page and go back to the game.</p></div></div><div role=\"alert\" class=\"alert\" x-show=\"result === 'deny'\" x-cloak><div><h3 class=\"font-bold\">Request denied.</h3><p>The device was not authorized.</p></div></div><div x-show=\"result === ''\"><div role=\"alert\" class=\"alert alert-warning\"><div><h3 class=\"font-bold\">A game client wants access to your account</h3><p class=\"p-2\"><code class=\"font-mono\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\"><h1 class=\"text-3xl pb-4\">Sign in to the game</h1><div role=\"alert\" class=\"alert alert-success\" x-show=\"result === 'approve'\" x-cloak><div><h3 class=\"font-bold\">You're signed in!</h3><p>You can close this page and go back to the game.</p></div></div><div role=\"alert\" class=\"alert\" x-show=\"result === 'deny'\" x-cloak><div><h3 class=\"font-bold\">Request denied.</h3><p>The device was not authorized.</p></div></div><div class=\"card bg-base-100 shadow-md\" x-show=\"result === ''\"><div class=\"card-body pb-4\"><h2 class=\"card-title text-lg\">Allow this game client to access your account?</h2></div><div class=\"px-6 py-4 bg-warning text-warning-content font-mono text-sm font-bold break-words\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(req.ClientInfo)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/page/device_auth_confirm.templ`, Line: 68, Col: 71}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/page/device_auth_confirm.templ`, Line: 67, Col: 119}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</code></p><p>is requesting access to your account. Only continue if you started this from that device.</p></div></div><div class=\"flex items-center gap-3 mt-4\"><button class=\"btn btn-primary\" :disabled=\"submitting\" @click=\"decide('approve')\"><span class=\"loading loading-spinner\" x-show=\"submitting\"></span> Allow</button> <button class=\"btn btn-ghost\" :disabled=\"submitting\" @click=\"decide('deny')\">Deny</button></div></div></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</div><div class=\"card-body pt-4\"><p class=\"text-sm opacity-70\">Only continue if you started signing in from this client yourself.</p><p class=\"text-sm text-error\" x-text=\"error\" x-show=\"error !== ''\" x-cloak></p><div class=\"card-actions items-center gap-3 mt-2\"><button class=\"btn btn-primary\" :disabled=\"submitting\" @click=\"decide('approve')\"><span class=\"loading loading-spinner\" x-show=\"submitting\"></span> Allow</button> <button class=\"btn btn-ghost\" :disabled=\"submitting\" @click=\"decide('deny')\">Deny</button></div></div></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
