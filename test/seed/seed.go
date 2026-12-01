@@ -130,8 +130,17 @@ func (s *Seed) All(ctx context.Context, count int) (err error) {
 		return err
 	}
 
+	// A few matches per user, so that every leaderboard period has entries.
+	err = s.Matches(ctx, count*matchesPerUser)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
+
+// matchesPerUser is how many matches All seeds for each seeded user.
+const matchesPerUser = 3
 
 // RandomUserID returns a random user ID.
 //

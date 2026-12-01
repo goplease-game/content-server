@@ -14,7 +14,8 @@ func (r *Router) PublicAPIEndpoints() {
 		POST("sign-in/", r.handler.UserSignIn).
 		POST("confirm-email/", r.handler.ConfirmEmail).
 		POST("password-reset-request/", r.handler.PasswordResetRequest).
-		POST("password-reset/", r.handler.PasswordResetConfirm)
+		POST("password-reset/", r.handler.PasswordResetConfirm).
+		GET("{id}/matches/", r.handler.FilterUserMatches)
 
 	// files
 	r.Group("files").

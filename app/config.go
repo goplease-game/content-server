@@ -40,6 +40,15 @@ type ConfigT struct {
 	GameServerAuthToken  string `yaml:"game_server_auth_token"`
 	DeviceAuthTTLMinutes int    `yaml:"device_auth_ttl_minutes"`
 
+	// GameTicket signs short-lived tickets a client presents to the game
+	// server to prove which user it is. See app/gameticket.
+	GameTicket struct {
+		// PrivateKey is a base64-encoded 32-byte Ed25519 seed.
+		// Generate one with: go run ./cmd/new_game_ticket_key
+		PrivateKey string `yaml:"private_key"` //nolint:gosec
+		TTLSeconds int    `yaml:"ttl_seconds"`
+	} `yaml:"game_ticket"`
+
 	Tracing struct {
 		Enabled bool `yaml:"enabled"`
 		// uptrace | log

@@ -65,6 +65,14 @@ jobs:
           
           device_auth_ttl_minutes: 10
 
+          # Same value as content_server.auth_token in the game server config.
+          game_server_auth_token: "${{ secrets.GAME_SERVER_AUTH_TOKEN }}"
+
+          # The game server has the matching public key.
+          game_ticket:
+            private_key: "${{ secrets.GAME_TICKET_PRIVATE_KEY }}"
+            ttl_seconds: 60
+
           email:
             driver: smtp
             from: "mail@gopl.dev"
