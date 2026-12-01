@@ -31,4 +31,7 @@ func (r *Router) ProtectedAPIEndpoints() {
 
 	r.POST("/device-auth/{code}/approve/", r.handler.ApproveDeviceAuthRequest)
 	r.POST("/device-auth/{code}/deny/", r.handler.DenyDeviceAuthRequest)
+
+	// game server
+	r.POST("/game-ticket/", r.handler.CreateGameTicket)
 }

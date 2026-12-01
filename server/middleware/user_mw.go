@@ -12,12 +12,20 @@ import (
 	"github.com/goplease-game/content-server/server/handler"
 )
 
-// ResolveUserFromCookie is a middleware that attempts to find a user's session token
-// in an HTTP cookie, validate the token and the session, and if successful,
-// adds the authenticated user and session objects to the request's context.
-func (mw *Middleware) ResolveUserFromCookie(next handler.Fn) handler.Fn {
+// ResolveUser is a middleware that attempts to find a user's session token
+// in an HTTP cookie or, failing that, in the "Authorization: Bearer" header,
+// validate the token and the session, and if successful, adds the
+// authenticated user and session objects to the request's context.
+//
+// The header is for native and browser game clients, which cannot rely on
+// cookies. A bearer token that is not a session token (e.g. the game server
+// token) is simply ignored here.
+func (mw *Middleware) ResolveUser(next handler.Fn) handler.Fn {
 	return func(w http.ResponseWriter, r *http.Request) {
 		token := handler.GetSessionFromCookie(r)
+		if token == "" {
+			token = handler.GetAuthToken(r)
+		}
 		if token != "" {
 			user, session, err := mw.service.GetUserAndSessionFromJWT(r.Context(), token)
 			if err != nil {

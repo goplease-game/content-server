@@ -75,6 +75,19 @@ db:
 
 device_auth_ttl_minutes: 10
 
+# Shared token the game server sends as "Authorization: Bearer <token>"
+# when reporting finished matches.
+game_server_auth_token: ""
+
+# Tickets a client exchanges its session for and presents to the game server.
+game_ticket:
+  # Base64-encoded Ed25519 seed. Generate a key pair with:
+  #   go run ./cmd/new_game_ticket_key
+  # The game server needs the matching public key.
+  private_key: ""
+  # How long a ticket is valid. It is used once, right when connecting.
+  ttl_seconds: 60
+
 # Email configuration
 email:
   # Email delivery driver.

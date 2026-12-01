@@ -45,7 +45,7 @@ func New(s *service.Service, t trace.Tracer) *http.Server {
 		mw.Tracing,
 		mw.Recovery,
 		mw.Logging,
-		mw.ResolveUserFromCookie,
+		mw.ResolveUser,
 	)
 
 	// Frontend endpoints

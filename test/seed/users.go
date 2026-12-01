@@ -55,6 +55,10 @@ func (s *Seed) Users(ctx context.Context, count int) (err error) {
 				DeletedAt:      deletedAt,
 			}
 
+			// err is local: the goroutines must not share the function's
+			// named result, or one of them can see another's error.
+			var err error
+
 		createUser:
 			_, err = s.factory.CreateUser(u)
 			if column, ok := app.IsUniqueViolation(err); ok {
@@ -85,15 +89,32 @@ func (s *Seed) Users(ctx context.Context, count int) (err error) {
 		return
 	}
 
-	// make sure one Book.PublicID is just "test",
-	// so we can easily do manual tests
+	return s.ensureTestUser(ctx)
+}
+
+// ensureTestUser makes sure there is a user "test" with password "test",
+// so we can easily do manual tests. If it already exists (the seed ran
+// before), it is restored to a usable state; otherwise a random user is
+// turned into it.
+func (s *Seed) ensureTestUser(ctx context.Context) error {
 	passwordHash, err := bcrypt.GenerateFromPassword([]byte("test"), bcrypt.MinCost)
 	if err != nil {
 		return err
 	}
-	_, err = s.db.Exec(ctx, "UPDATE users SET username='test', email='test', email_confirmed=true, deleted_at=NULL, password=$1 WHERE id=(SELECT id FROM users ORDER BY RANDOM() LIMIT 1)", string(passwordHash))
+
+	const setSQL = `SET username='test', email='test', email_confirmed=true, deleted_at=NULL, password=$1`
+
+	tag, err := s.db.Exec(ctx, `UPDATE users `+setSQL+` WHERE username='test' OR email='test'`, string(passwordHash))
 	if err != nil {
-		return err
+		return fmt.Errorf("restore test user: %w", err)
+	}
+	if tag.RowsAffected() > 0 {
+		return nil
+	}
+
+	_, err = s.db.Exec(ctx, `UPDATE users `+setSQL+` WHERE id=(SELECT id FROM users ORDER BY RANDOM() LIMIT 1)`, string(passwordHash))
+	if err != nil {
+		return fmt.Errorf("create test user: %w", err)
 	}
 
 	return nil

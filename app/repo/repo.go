@@ -203,7 +203,7 @@ func (b *filterBuilder) columns(columns ...string) *filterBuilder {
 	return b
 }
 
-func (b *filterBuilder) join(clause string, args ...any) *filterBuilder { //nolint:unparam
+func (b *filterBuilder) join(clause string, args ...any) *filterBuilder {
 	b.qb = b.qb.JoinClause(clause, args...)
 
 	return b
