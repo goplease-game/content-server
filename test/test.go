@@ -47,11 +47,24 @@ func NewApp() *App {
 		log.Fatal(err)
 	}
 
+	services := service.New(db, tracer)
+
+	// Like the server on start, mirror the game server's abilities and default party.
+	err = services.SyncAbilities(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	err = services.SyncDefaultParty(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	return &App{
 		Conf:    app.Config(),
 		Tracer:  tracer,
 		DB:      db,
-		Service: service.New(db, tracer),
+		Service: services,
 		Factory: factory.New(db),
 	}
 }

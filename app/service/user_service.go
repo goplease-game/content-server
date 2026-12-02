@@ -867,6 +867,12 @@ func (s *Service) CleanupDeletedUser(ctx context.Context, userID ds.ID) (err err
 		return
 	}
 
+	// parties: unit names and descriptions are user-written text
+	err = s.db.DeletePartiesByOwner(ctx, userID)
+	if err != nil {
+		return
+	}
+
 	user.Email = "deleted-" + random.String(16) + "-" + uuid.NewString()    //nolint:mnd
 	user.Username = "deleted-" + random.String(16) + "-" + uuid.NewString() //nolint:mnd
 	user.Password = "deleted-" + random.String(16)                          //nolint:mnd

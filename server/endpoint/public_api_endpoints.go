@@ -8,6 +8,10 @@ func (r *Router) PublicAPIEndpoints() {
 
 	r.GET("leaderboard/{type}/", r.handler.Leaderboard)
 
+	// parties
+	r.GET("abilities/", r.handler.ListAbilities)
+	r.GET("parties/default/", r.handler.GetDefaultParty)
+
 	// users
 	r.Group("users").
 		POST("sign-up/", r.handler.UserSignUp).
