@@ -78,14 +78,23 @@ func (s *Service) syncDefaultParty(ctx context.Context) error {
 	if errors.Is(err, repo.ErrPartyNotFound) {
 		p = &ds.Party{
 			ID:        ds.NewID(),
-			Name:      "Default",
-			IsDefault: true,
-			CreatedAt: time.Now(),
+			Name:        party.DefaultName,
+			Description: party.DefaultDescription,
+			IsDefault:   true,
+			CreatedAt:   time.Now(),
 		}
 		err = s.db.CreateParty(ctx, p)
 	}
 	if err != nil {
 		return err
+	}
+
+	if p.Name != party.DefaultName || p.Description != party.DefaultDescription {
+		p.Name, p.Description = party.DefaultName, party.DefaultDescription
+		err = s.db.UpdateParty(ctx, p)
+		if err != nil {
+			return err
+		}
 	}
 
 	want := party.Default()
@@ -292,17 +301,34 @@ func (s *Service) userParty(ctx context.Context, userID, partyID ds.ID, lock boo
 	return p, nil
 }
 
-// RenameParty changes the name of the user's party.
-func (s *Service) RenameParty(ctx context.Context, userID, partyID ds.ID, name string) (p *ds.Party, err error) {
-	ctx, span := s.tracer.Start(ctx, "RenameParty")
+// PartyChanges are the fields of a party its owner can change. A nil
+// field keeps its value.
+type PartyChanges struct {
+	Name        *string
+	Description *string
+}
+
+// UpdateParty changes the name or description of the user's party.
+func (s *Service) UpdateParty(ctx context.Context, userID, partyID ds.ID, ch PartyChanges) (p *ds.Party, err error) {
+	ctx, span := s.tracer.Start(ctx, "UpdateParty")
 	defer span.End()
 
-	name = strings.TrimSpace(name)
-	switch n := utf8.RuneCountInString(name); {
-	case n == 0:
-		return nil, app.NewInputError("name", "is required")
-	case n > party.MaxNameLen:
-		return nil, app.NewInputError("name", "must be at most %s characters", strconv.Itoa(party.MaxNameLen))
+	var name, description string
+	if ch.Name != nil {
+		name = strings.TrimSpace(*ch.Name)
+		switch n := utf8.RuneCountInString(name); {
+		case n == 0:
+			return nil, app.NewInputError("name", "is required")
+		case n > party.MaxNameLen:
+			return nil, app.NewInputError("name", "must be at most %s characters", strconv.Itoa(party.MaxNameLen))
+		}
+	}
+	if ch.Description != nil {
+		description = strings.TrimSpace(*ch.Description)
+		if utf8.RuneCountInString(description) > party.MaxDescriptionLen {
+			return nil, app.NewInputError("description", "must be at most %s characters",
+				strconv.Itoa(party.MaxDescriptionLen))
+		}
 	}
 
 	err = s.db.WithTx(ctx, func(ctx context.Context) error {
@@ -311,7 +337,12 @@ func (s *Service) RenameParty(ctx context.Context, userID, partyID ds.ID, name s
 			return err
 		}
 
-		p.Name = name
+		if ch.Name != nil {
+			p.Name = name
+		}
+		if ch.Description != nil {
+			p.Description = description
+		}
 		p.Refresh()
 
 		return s.db.UpdateParty(ctx, p)

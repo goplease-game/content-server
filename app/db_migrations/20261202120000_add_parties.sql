@@ -17,15 +17,18 @@ CREATE TABLE abilities
 
 CREATE TABLE parties
 (
-    id         UUID PRIMARY KEY,
+    id          UUID PRIMARY KEY,
     -- NULL for the built-in default party
-    owner_id   UUID REFERENCES users (id) ON DELETE CASCADE,
-    name       TEXT        NOT NULL,
-    is_default BOOL        NOT NULL DEFAULT FALSE,
+    owner_id    UUID REFERENCES users (id) ON DELETE CASCADE,
+    name        TEXT        NOT NULL,
+    -- a short line the player writes; the roster shows it. The default
+    -- party's comes from game-server/party.
+    description TEXT        NOT NULL DEFAULT '',
+    is_default  BOOL        NOT NULL DEFAULT FALSE,
     -- recomputed on every change and after every SyncAbilities
-    valid      BOOL        NOT NULL DEFAULT FALSE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ,
+    valid       BOOL        NOT NULL DEFAULT FALSE,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at  TIMESTAMPTZ,
 
     CHECK (is_default = (owner_id IS NULL))
 );

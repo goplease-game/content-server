@@ -37,7 +37,7 @@ func (r *Router) ProtectedAPIEndpoints() {
 	r.POST("/parties/", r.handler.CreateParty)
 	r.Group("/parties/{id}/").
 		GET("/", r.handler.GetUserParty).
-		PATCH("/", r.handler.RenameParty).
+		PATCH("/", r.handler.UpdateParty).
 		DELETE("/", r.handler.DeleteParty).
 		PUT("/units/{slot}/", r.handler.SaveUnit).
 		DELETE("/units/{slot}/", r.handler.ClearUnit)

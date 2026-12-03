@@ -3,6 +3,7 @@ package api_test
 import (
 	"context"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/goplease-game/content-server/app/ds"
@@ -136,6 +137,19 @@ func TestSyncAbilities(t *testing.T) {
 		require.NoError(t, tt.DB.QueryRow(ctx, `SELECT count(*) FROM parties WHERE is_default`).Scan(&count))
 		assert.Equal(t, 1, count)
 	})
+
+	t.Run("restores the default party's name and description", func(t *testing.T) {
+		_, err := tt.DB.Exec(ctx, `UPDATE parties SET name = 'Default', description = '' WHERE is_default`)
+		require.NoError(t, err)
+
+		require.NoError(t, tt.Service.SyncDefaultParty(ctx))
+
+		var name, description string
+		require.NoError(t, tt.DB.QueryRow(ctx,
+			`SELECT name, description FROM parties WHERE is_default`).Scan(&name, &description))
+		assert.Equal(t, party.DefaultName, name)
+		assert.Equal(t, party.DefaultDescription, description)
+	})
 }
 
 func TestDefaultParty(t *testing.T) {
@@ -145,6 +159,8 @@ func TestDefaultParty(t *testing.T) {
 	GET(t, "parties/default/", &p)
 
 	assert.True(t, p.IsDefault)
+	assert.Equal(t, party.DefaultName, p.Name)
+	assert.Equal(t, party.DefaultDescription, p.Description)
 	assert.True(t, p.Valid)
 	assert.Empty(t, p.Problems)
 	require.Len(t, p.Units, party.Size)
@@ -188,32 +204,41 @@ func TestParties(t *testing.T) {
 		assert.Equal(t, "Party 1", again.Name, "takes the lowest free number")
 	})
 
-	t.Run("renames", func(t *testing.T) {
+	t.Run("renames and describes", func(t *testing.T) {
 		loginAsNewUser(t)
 		p := createParty(t)
-
-		var got ds.Party
-		Request(t, RequestArgs{
-			method:       http.MethodPatch,
-			path:         pf("parties/%s/", p.ID),
-			body:         request.RenameParty{Name: "  Night Shift  "},
-			bindResponse: &got,
-			assertStatus: http.StatusOK,
-		})
-		assert.Equal(t, "Night Shift", got.Name)
-		test.AssertInDB(t, tt.DB, "parties", test.Data{"id": p.ID, "name": "Night Shift"})
-
-		for _, name := range []string{"", "Seventeen chars!!"} {
-			var errResp handler.Error
+		update := func(body request.UpdateParty, status int, resp any) {
+			t.Helper()
 			Request(t, RequestArgs{
 				method:       http.MethodPatch,
 				path:         pf("parties/%s/", p.ID),
-				body:         request.RenameParty{Name: name},
-				bindResponse: &errResp,
-				assertStatus: http.StatusUnprocessableEntity,
+				body:         body,
+				bindResponse: resp,
+				assertStatus: status,
 			})
+		}
+
+		var got ds.Party
+		update(request.UpdateParty{Name: new("  Night Shift  ")}, http.StatusOK, &got)
+		assert.Equal(t, "Night Shift", got.Name)
+		assert.Empty(t, got.Description)
+		test.AssertInDB(t, tt.DB, "parties", test.Data{"id": p.ID, "name": "Night Shift"})
+
+		update(request.UpdateParty{Description: new("  Up all night.  ")}, http.StatusOK, &got)
+		assert.Equal(t, "Night Shift", got.Name, "a field left out keeps its value")
+		assert.Equal(t, "Up all night.", got.Description)
+		test.AssertInDB(t, tt.DB, "parties", test.Data{"id": p.ID, "description": "Up all night."})
+
+		for _, name := range []string{"", "Seventeen chars!!"} {
+			var errResp handler.Error
+			update(request.UpdateParty{Name: &name}, http.StatusUnprocessableEntity, &errResp)
 			assert.Contains(t, errResp.InputErrors, "name")
 		}
+
+		var errResp handler.Error
+		update(request.UpdateParty{Description: new(strings.Repeat("a", party.MaxDescriptionLen+1))},
+			http.StatusUnprocessableEntity, &errResp)
+		assert.Contains(t, errResp.InputErrors, "description")
 	})
 
 	t.Run("hides other users' parties", func(t *testing.T) {

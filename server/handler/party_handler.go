@@ -6,6 +6,7 @@ import (
 
 	"github.com/goplease-game/content-server/app"
 	"github.com/goplease-game/content-server/app/ds"
+	"github.com/goplease-game/content-server/app/service"
 	"github.com/goplease-game/content-server/server/request"
 	"github.com/goplease-game/content-server/server/response"
 )
@@ -148,15 +149,16 @@ func (h *Handler) GetUserParty(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, p)
 }
 
-// RenameParty changes the name of one of the current user's parties.
+// UpdateParty changes the name or description of one of the current
+// user's parties.
 //
-//	@ID			RenameParty
-//	@Summary	Rename my party
+//	@ID			UpdateParty
+//	@Summary	Update my party
 //	@Tags		parties
 //	@Accept		json
 //	@Produce	json
 //	@Param		id		path		string				true	"Party ID"
-//	@Param		request	body		request.RenameParty	true	"New name"
+//	@Param		request	body		request.UpdateParty	true	"Fields to change"
 //	@Success	200		{object}	ds.Party
 //	@Failure	400		{object}	Error
 //	@Failure	401		{object}	Error
@@ -165,8 +167,8 @@ func (h *Handler) GetUserParty(w http.ResponseWriter, r *http.Request) {
 //	@Failure	500		{object}	Error
 //	@Router		/parties/{id}/ [patch]
 //	@Security	ApiKeyAuth
-func (h *Handler) RenameParty(w http.ResponseWriter, r *http.Request) {
-	ctx, span := h.tracer.Start(r.Context(), "RenameParty")
+func (h *Handler) UpdateParty(w http.ResponseWriter, r *http.Request) {
+	ctx, span := h.tracer.Start(r.Context(), "UpdateParty")
 	defer span.End()
 
 	user, partyID, ok := partyRequest(w, r)
@@ -174,13 +176,16 @@ func (h *Handler) RenameParty(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req request.RenameParty
+	var req request.UpdateParty
 	res := handleJSON(w, r, &req)
 	if res.Aborted() {
 		return
 	}
 
-	p, err := h.service.RenameParty(ctx, user.ID, partyID, req.Name)
+	p, err := h.service.UpdateParty(ctx, user.ID, partyID, service.PartyChanges{
+		Name:        req.Name,
+		Description: req.Description,
+	})
 	if err != nil {
 		res.Abort(err)
 		return

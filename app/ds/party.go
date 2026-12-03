@@ -27,12 +27,15 @@ type Ability struct {
 type Party struct {
 	ID ID `json:"id"`
 	// OwnerID is nil for the default party.
-	OwnerID   ID         `json:"-"`
-	Name      string     `json:"name"`
-	IsDefault bool       `json:"is_default"`
-	Valid     bool       `json:"valid"`
-	CreatedAt time.Time  `json:"created_at"`
-	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+	OwnerID ID     `json:"-"`
+	Name    string `json:"name"`
+	// Description is a short text about the party, up to
+	// party.MaxDescriptionLen characters; may be empty.
+	Description string     `json:"description"`
+	IsDefault   bool       `json:"is_default"`
+	Valid       bool       `json:"valid"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   *time.Time `json:"updated_at,omitempty"`
 
 	// Units is filled only by queries that load them.
 	Units []PartyUnit `json:"units" db:"-"`

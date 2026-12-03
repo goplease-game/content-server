@@ -6,9 +6,11 @@ import (
 	"github.com/goplease-game/game-server/party"
 )
 
-// RenameParty is the body of a party rename.
-type RenameParty struct {
-	Name string `json:"name"`
+// UpdateParty is the body of a party update. A field left out keeps its
+// value.
+type UpdateParty struct {
+	Name        *string `json:"name,omitempty"`
+	Description *string `json:"description,omitempty"`
 }
 
 // SaveUnit is the unit put into a party slot. The slot comes from the path.

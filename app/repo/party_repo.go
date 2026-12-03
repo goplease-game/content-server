@@ -85,8 +85,9 @@ func (r *Repo) CreateParty(ctx context.Context, p *ds.Party) error {
 	err := r.insert(ctx, "parties", data{
 		"id":         p.ID,
 		"owner_id":   owner,
-		"name":       p.Name,
-		"is_default": p.IsDefault,
+		"name":        p.Name,
+		"description": p.Description,
+		"is_default":  p.IsDefault,
 		"valid":      p.Valid,
 		"created_at": p.CreatedAt,
 	})
@@ -97,14 +98,15 @@ func (r *Repo) CreateParty(ctx context.Context, p *ds.Party) error {
 	return nil
 }
 
-// UpdateParty stores the party's name and validity.
+// UpdateParty stores the party's name, description and validity.
 func (r *Repo) UpdateParty(ctx context.Context, p *ds.Party) error {
 	_, span := r.tracer.Start(ctx, "UpdateParty")
 	defer span.End()
 
 	now := time.Now()
 	err := r.update(ctx, p.ID, "parties", data{
-		"name":       p.Name,
+		"name":        p.Name,
+		"description": p.Description,
 		"valid":      p.Valid,
 		"updated_at": now,
 	})
