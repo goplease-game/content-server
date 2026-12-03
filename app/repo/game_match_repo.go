@@ -2,12 +2,16 @@ package repo
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/georgysavva/scany/v2/pgxscan"
 	"github.com/goplease-game/content-server/app/ds"
 )
+
+// ErrGameMatchNotFound is returned when a match does not exist.
+var ErrGameMatchNotFound = errors.New("game match not found")
 
 // CreateGameMatch inserts a match together with its results.
 // It returns created=false without touching the DB if a match with the same
@@ -42,6 +46,7 @@ func (r *Repo) CreateGameMatch(ctx context.Context, m *ds.GameMatch) (created bo
 			"won":            res.Won,
 			"score":          res.Score,
 			"client_version": res.ClientVersion,
+			"party":          res.Party,
 		}
 	}
 
@@ -119,4 +124,28 @@ func (r *Repo) Leaderboard(ctx context.Context, from, to time.Time, limit int, m
 	}
 
 	return entries, nil
+}
+
+// GetGameMatchByID returns the match with its results, the winner first.
+// It returns ErrGameMatchNotFound if there is no such match.
+func (r *Repo) GetGameMatchByID(ctx context.Context, id ds.ID) (*ds.GameMatch, error) {
+	_, span := r.tracer.Start(ctx, "GetGameMatchByID")
+	defer span.End()
+
+	var m ds.GameMatch
+	err := pgxscan.Get(ctx, r.getDB(ctx), &m, `SELECT * FROM game_matches WHERE id = $1`, id)
+	if noRows(err) {
+		return nil, ErrGameMatchNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get game match: %w", err)
+	}
+
+	err = pgxscan.Select(ctx, r.getDB(ctx), &m.Results, `
+		SELECT * FROM match_results WHERE match_id = $1 ORDER BY won DESC, player_id`, id)
+	if err != nil {
+		return nil, fmt.Errorf("get match results: %w", err)
+	}
+
+	return &m, nil
 }

@@ -7,6 +7,7 @@ func (r *Router) PublicAPIEndpoints() {
 	r.GET("status/", r.handler.ServerStatus)
 
 	r.GET("leaderboard/{type}/", r.handler.Leaderboard)
+	r.GET("matches/{id}/", r.handler.GetGameMatch)
 
 	// parties
 	r.GET("abilities/", r.handler.ListAbilities)
