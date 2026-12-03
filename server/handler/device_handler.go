@@ -134,7 +134,7 @@ func (h *Handler) AuthDeviceStart(w http.ResponseWriter, r *http.Request) {
 	}
 
 	RenderTempl(r.Context(), w, layout.Default(layout.Data{
-		Title: "Authorize device",
+		Title: "Sign in to the game",
 		Body:  page.DeviceAuthConfirm(req),
 	}))
 }

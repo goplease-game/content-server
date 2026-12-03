@@ -43,9 +43,7 @@ templ DeviceAuthConfirm(req *ds.DeviceAuthRequest) {
 </script>
 
 <div class="max-w-sm" x-data={ "deviceAuthConfirm('" + req.UserCode + "')" }>
-<h1 class="text-3xl pb-4">Authorize device</h1>
-<div class="bg-base-100 card-body shadow-md">
-    <p class="text-red-500" x-text="error" x-show="error !== ''"></p>
+<h1 class="text-3xl pb-4">Sign in to the game</h1>
 
     <div role="alert" class="alert alert-success" x-show="result === 'approve'" x-cloak>
         <div>
@@ -61,35 +59,35 @@ templ DeviceAuthConfirm(req *ds.DeviceAuthRequest) {
         </div>
     </div>
 
-    <div x-show="result === ''">
-        <div role="alert" class="alert alert-warning">
-            <div>
-                <h3 class="font-bold">A game client wants access to your account</h3>
-                <p class="p-2"><code class="font-mono">{ req.ClientInfo }</code></p>
-                <p>is requesting access to your account. Only continue if you
-                    started this from that device.
-                </p>
-            </div>
+    <div class="card bg-base-100 shadow-md" x-show="result === ''">
+        <div class="card-body pb-4">
+            <h2 class="card-title text-lg">Allow this game client to access your account?</h2>
         </div>
 
-        <div class="flex items-center gap-3 mt-4">
-            <button
-                    class="btn btn-primary"
-                    :disabled="submitting"
-                    @click="decide('approve')"
-            >
-                <span class="loading loading-spinner" x-show="submitting"></span>
-                Allow
-            </button>
-            <button
-                    class="btn btn-ghost"
-                    :disabled="submitting"
-                    @click="decide('deny')"
-            >
-                Deny
-            </button>
+        <div class="px-6 py-4 bg-warning text-warning-content font-mono text-sm font-bold break-words">{ req.ClientInfo }</div>
+
+        <div class="card-body pt-4">
+            <p class="text-sm opacity-70">Only continue if you started signing in from this client yourself.</p>
+            <p class="text-sm text-error" x-text="error" x-show="error !== ''" x-cloak></p>
+
+            <div class="card-actions items-center gap-3 mt-2">
+                <button
+                        class="btn btn-primary"
+                        :disabled="submitting"
+                        @click="decide('approve')"
+                >
+                    <span class="loading loading-spinner" x-show="submitting"></span>
+                    Allow
+                </button>
+                <button
+                        class="btn btn-ghost"
+                        :disabled="submitting"
+                        @click="decide('deny')"
+                >
+                    Deny
+                </button>
+            </div>
         </div>
     </div>
-</div>
 </div>
 }
