@@ -333,7 +333,7 @@ func TestPartyUnits(t *testing.T) {
 			{"unbalanced stats", 2, func(r *request.SaveUnit) { r.HP = 25 }, "unit"},
 			{"hp off step", 2, func(r *request.SaveUnit) { r.HP = 18 }, "hp"},
 			{"long name", 2, func(r *request.SaveUnit) { r.Name = "Seventeen chars!!" }, "name"},
-			{"unknown portrait", 2, func(r *request.SaveUnit) { r.Portrait = "nobody" }, "portrait"},
+			{"bad portrait", 2, func(r *request.SaveUnit) { r.Portrait = "../Nobody" }, "portrait"},
 			{"ranged ability on melee", 2, func(r *request.SaveUnit) {
 				r.Abilities = map[party.Slot]ability.ID{party.Active1: ability.PiercingShot}
 			}, "abilities.active_1"},
