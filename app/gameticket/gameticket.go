@@ -9,6 +9,7 @@
 //	aud       "game-server"
 //	sub       user ID
 //	username  name of the user at the time of issue
+//	party     the party the user plays (see game-server/party)
 //	iat, exp  issue and expiry time (seconds)
 //	jti       unique ticket ID, so the game server can reject reuse
 package gameticket
@@ -22,6 +23,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/goplease-game/content-server/app/ds"
+	"github.com/goplease-game/game-server/party"
 )
 
 const (
@@ -41,6 +43,8 @@ type Claims struct {
 	jwt.RegisteredClaims
 
 	Username string `json:"username"`
+	// Party is the party the user takes into battle.
+	Party *party.Party `json:"party,omitempty"`
 }
 
 // ParsePrivateKey decodes a base64-encoded Ed25519 seed.
@@ -63,8 +67,9 @@ func EncodeKeyPair(key ed25519.PrivateKey) (private, public string) {
 	return base64.StdEncoding.EncodeToString(key.Seed()), base64.StdEncoding.EncodeToString(pub)
 }
 
-// Issue signs a ticket for the user, valid from now for ttl.
-func Issue(key ed25519.PrivateKey, user *ds.User, now time.Time, ttl time.Duration) (ticket string, expiresAt time.Time, err error) {
+// Issue signs a ticket for the user and the party they play, valid from
+// now for ttl.
+func Issue(key ed25519.PrivateKey, user *ds.User, p *party.Party, now time.Time, ttl time.Duration) (ticket string, expiresAt time.Time, err error) {
 	if ttl <= 0 {
 		ttl = DefaultTTL
 	}
@@ -72,6 +77,7 @@ func Issue(key ed25519.PrivateKey, user *ds.User, now time.Time, ttl time.Durati
 
 	claims := Claims{
 		Username: user.Username,
+		Party:    p,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer:    Issuer,
 			Audience:  jwt.ClaimStrings{Audience},

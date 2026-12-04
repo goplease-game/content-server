@@ -11,7 +11,9 @@ import (
 	"github.com/goplease-game/content-server/app"
 	"github.com/goplease-game/content-server/app/ds"
 	"github.com/goplease-game/content-server/app/gameticket"
+	"github.com/goplease-game/content-server/server/request"
 	"github.com/goplease-game/content-server/server/response"
+	"github.com/goplease-game/game-server/party"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -130,5 +132,65 @@ func TestCreateGameTicket(t *testing.T) {
 		app.Config().GameTicket.PrivateKey = ""
 
 		Request(t, RequestArgs{method: http.MethodPost, path: "game-ticket/", assertStatus: http.StatusInternalServerError})
+	})
+}
+
+func TestGameTicketParty(t *testing.T) {
+	pub := withGameTicketKey(t)
+	loginAsNewUser(t)
+
+	issue := func(t *testing.T, body any, status int) *gameticket.Claims {
+		t.Helper()
+
+		var res response.GameTicket
+		Request(t, RequestArgs{
+			method:       http.MethodPost,
+			path:         "game-ticket/",
+			body:         body,
+			bindResponse: &res,
+			assertStatus: status,
+		})
+		if status != http.StatusOK {
+			return nil
+		}
+
+		return parseTicket(t, res.Ticket, pub)
+	}
+
+	t.Run("carries the default party without party_id", func(t *testing.T) {
+		claims := issue(t, nil, http.StatusOK)
+
+		require.NotNil(t, claims.Party)
+		assert.Equal(t, party.Default(), *claims.Party)
+	})
+
+	t.Run("carries the chosen party", func(t *testing.T) {
+		p := fillParty(t, createParty(t).ID)
+
+		var renamed ds.Party
+		saveUnit(t, p.ID, 1, func() request.SaveUnit {
+			r := unitRequest(party.Default().Units[0])
+			r.Name = "Basil"
+			return r
+		}(), http.StatusOK, &renamed)
+
+		claims := issue(t, request.CreateGameTicket{PartyID: p.ID}, http.StatusOK)
+
+		require.NotNil(t, claims.Party)
+		assert.Equal(t, renamed.Snapshot(), *claims.Party)
+		assert.Equal(t, "Basil", claims.Party.Units[0].Name)
+	})
+
+	t.Run("refuses a party that is not ready", func(t *testing.T) {
+		p := createParty(t)
+		issue(t, request.CreateGameTicket{PartyID: p.ID}, http.StatusUnprocessableEntity)
+	})
+
+	t.Run("refuses someone else's party", func(t *testing.T) {
+		p := createParty(t)
+		loginAsNewUser(t)
+
+		issue(t, request.CreateGameTicket{PartyID: p.ID}, http.StatusNotFound)
+		issue(t, request.CreateGameTicket{PartyID: ds.NewID()}, http.StatusNotFound)
 	})
 }

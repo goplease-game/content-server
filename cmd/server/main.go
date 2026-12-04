@@ -54,6 +54,18 @@ func main() {
 	defer db.Close() // log.Fatal will exit, and `defer db.Close()` will not run (gocritic)
 
 	services := service.New(db, tracer)
+
+	// Mirror the game server's abilities and default party.
+	err = services.SyncAbilities(ctx)
+	if err != nil {
+		log.Fatal(err) //nolint:gocritic // same as the migration above
+	}
+
+	err = services.SyncDefaultParty(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	srv := server.New(services, tracer)
 
 	go func() {

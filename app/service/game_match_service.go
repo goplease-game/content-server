@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"github.com/goplease-game/content-server/app"
 	"github.com/goplease-game/content-server/app/ds"
 	"github.com/goplease-game/content-server/app/repo"
+	"github.com/goplease-game/game-server/party"
 )
 
 const (
@@ -34,6 +36,10 @@ var (
 
 	// ErrUserNotFound is returned when the requested user does not exist or was deleted.
 	ErrUserNotFound = app.ErrNotFound("user not found")
+
+	// ErrGameMatchNotFound is returned for a match that does not exist or
+	// is not ranked: only ranked matches are public.
+	ErrGameMatchNotFound = app.ErrNotFound("match not found")
 )
 
 // CreateGameMatch validates and stores a finished match reported by the game server.
@@ -105,6 +111,7 @@ func (s *Service) validateGameMatch(ctx context.Context, m *ds.GameMatch) error 
 		seenPlayers[res.PlayerID] = true
 		ie.AddIf(res.Name == "", key("name"), "is required")
 		ie.AddIf(res.Score < 0, key("score"), "must not be negative")
+		validateMatchParty(ie, key("party"), res.Party)
 
 		if res.Won {
 			winners++
@@ -211,4 +218,37 @@ func truncate(s string, n int) string {
 	}
 
 	return string([]rune(s)[:n])
+}
+
+// GetGameMatch returns a ranked match with both sides' results and parties.
+// Other matches are not public: it returns ErrGameMatchNotFound for them.
+func (s *Service) GetGameMatch(ctx context.Context, id ds.ID) (*ds.GameMatch, error) {
+	ctx, span := s.tracer.Start(ctx, "GetGameMatch")
+	defer span.End()
+
+	m, err := s.db.GetGameMatchByID(ctx, id)
+	if errors.Is(err, repo.ErrGameMatchNotFound) {
+		return nil, ErrGameMatchNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	if !m.Ranked {
+		return nil, ErrGameMatchNotFound
+	}
+
+	return m, nil
+}
+
+// validateMatchParty checks a reported party snapshot. It may be missing:
+// game servers older than snapshots do not send one.
+func validateMatchParty(ie app.InputError, key string, p *party.MatchSnapshot) {
+	if p == nil {
+		return
+	}
+
+	ie.AddIf(len(p.Units) == 0 || len(p.Units) > party.Size, key, fmt.Sprintf("must have 1 to %d units", party.Size))
+
+	b, err := json.Marshal(p)
+	ie.AddIf(err != nil || len(b) > party.MaxSnapshotBytes, key, fmt.Sprintf("must not be larger than %d bytes", party.MaxSnapshotBytes))
 }

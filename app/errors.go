@@ -19,6 +19,9 @@ const (
 	// CodeNotFound corresponds to HTTP 404 Not Found.
 	CodeNotFound = http.StatusNotFound
 
+	// CodeConflict corresponds to HTTP 409 Conflict (the request clashes with the current state).
+	CodeConflict = http.StatusConflict
+
 	// CodeUnprocessable corresponds to HTTP 422 Unprocessable Entity (Semantic error in the request body).
 	CodeUnprocessable = http.StatusUnprocessableEntity
 
@@ -155,4 +158,10 @@ func ErrForbidden(message string) error {
 // the CodeTooManyRequests (HTTP 429) status.
 func ErrTooManyRequests(message string, params ...any) error {
 	return NewError(CodeTooManyRequests, message, params...)
+}
+
+// ErrConflict is a convenience function to create a new Error with
+// the CodeConflict (HTTP 409) status.
+func ErrConflict(message string) error {
+	return NewError(CodeConflict, message)
 }

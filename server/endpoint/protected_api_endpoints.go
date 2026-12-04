@@ -32,6 +32,16 @@ func (r *Router) ProtectedAPIEndpoints() {
 	r.POST("/device-auth/{code}/approve/", r.handler.ApproveDeviceAuthRequest)
 	r.POST("/device-auth/{code}/deny/", r.handler.DenyDeviceAuthRequest)
 
+	// parties
+	r.GET("/parties/", r.handler.ListUserParties)
+	r.POST("/parties/", r.handler.CreateParty)
+	r.Group("/parties/{id}/").
+		GET("/", r.handler.GetUserParty).
+		PATCH("/", r.handler.UpdateParty).
+		DELETE("/", r.handler.DeleteParty).
+		PUT("/units/{slot}/", r.handler.SaveUnit).
+		DELETE("/units/{slot}/", r.handler.ClearUnit)
+
 	// game server
 	r.POST("/game-ticket/", r.handler.CreateGameTicket)
 }

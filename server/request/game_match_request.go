@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/goplease-game/content-server/app/ds"
+	"github.com/goplease-game/game-server/party"
 )
 
 // CreateGameMatch is the match report sent by the game server when a match ends.
@@ -30,6 +31,8 @@ type MatchPlayer struct {
 	Won           bool   `json:"won"`
 	Score         int    `json:"score"`
 	ClientVersion string `json:"client_version"`
+	// Party is the party the player fielded, as it entered the match.
+	Party *party.MatchSnapshot `json:"party"`
 }
 
 // ToGameMatch converts the request into a GameMatch model.
@@ -55,6 +58,7 @@ func (r *CreateGameMatch) ToGameMatch() *ds.GameMatch {
 			Won:           p.Won,
 			Score:         p.Score,
 			ClientVersion: p.ClientVersion,
+			Party:         p.Party,
 		}
 	}
 

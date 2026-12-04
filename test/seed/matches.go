@@ -101,6 +101,7 @@ func randomMatch(users []seedPlayer) *ds.GameMatch {
 		r.Won = i == winner
 		r.ClientVersion = "seed"
 		r.Score = randomScore(r.Won, rounds)
+		r.Party = randomPartySnapshot(r.Won)
 	}
 	m.Results = results
 

@@ -3,6 +3,8 @@ package ds
 import (
 	"slices"
 	"time"
+
+	"github.com/goplease-game/game-server/party"
 )
 
 // MatchEndReason describes how a match ended.
@@ -95,6 +97,9 @@ type MatchResult struct {
 	Won           bool   `json:"won"`
 	Score         int    `json:"score"`
 	ClientVersion string `json:"-"`
+	// Party is the party the player fielded, nil for matches reported
+	// before party snapshots existed.
+	Party *party.MatchSnapshot `json:"party"`
 }
 
 // UserMatch is a match from one user's point of view: the match itself

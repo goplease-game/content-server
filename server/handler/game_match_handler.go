@@ -113,3 +113,35 @@ func (h *Handler) FilterUserMatches(w http.ResponseWriter, r *http.Request) {
 
 	jsonOK(w, response.NewFilterUserMatches(matches, count))
 }
+
+// GetGameMatch returns a ranked match with both sides' results and the
+// parties they fielded, as they were at the match start.
+//
+//	@ID			GetGameMatch
+//	@Summary	Get a ranked match
+//	@Tags		matches
+//	@Produce	json
+//	@Param		id	path		string	true	"Match ID"
+//	@Success	200	{object}	ds.GameMatch
+//	@Failure	400	{object}	Error
+//	@Failure	404	{object}	Error
+//	@Failure	500	{object}	Error
+//	@Router		/matches/{id}/ [get]
+func (h *Handler) GetGameMatch(w http.ResponseWriter, r *http.Request) {
+	ctx, span := h.tracer.Start(r.Context(), "GetGameMatch")
+	defer span.End()
+
+	id, err := idFromPath(r)
+	if err != nil {
+		Abort(w, r, app.ErrBadRequest("invalid match id"))
+		return
+	}
+
+	m, err := h.service.GetGameMatch(ctx, id)
+	if err != nil {
+		Abort(w, r, err)
+		return
+	}
+
+	jsonOK(w, m)
+}

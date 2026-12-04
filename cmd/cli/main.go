@@ -16,6 +16,7 @@ func main() {
 	// Register core commands available in all environments
 	err := cliApp.Register(
 		commands.NewMigrateCmd(),
+		commands.NewSyncAbilitiesCmd(),
 
 		// Uncomment to play with this demo commands
 		// cli.NewSampleCommandWithSignatureCmd(),

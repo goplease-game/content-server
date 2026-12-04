@@ -80,6 +80,13 @@ func (r *Router) PUT(pattern string, handler handler.Fn) *Router {
 	return r
 }
 
+// PATCH registers a handler for the HTTP PATCH method at the specified pattern relative to the base path.
+func (r *Router) PATCH(pattern string, handler handler.Fn) *Router {
+	r.register(http.MethodPatch, pattern, handler)
+
+	return r
+}
+
 // DELETE registers a handler for the HTTP DELETE method at the specified pattern relative to the base path.
 func (r *Router) DELETE(pattern string, handler handler.Fn) *Router {
 	r.register(http.MethodDelete, pattern, handler)
