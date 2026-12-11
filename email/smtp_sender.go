@@ -1,6 +1,7 @@
 package email
 
 import (
+	"bytes"
 	"fmt"
 	"log"
 
@@ -53,28 +54,18 @@ func (s *SMTPSender) Send(to string, c Composer) (err error) {
 	return s.send(to, c)
 }
 
+// SendNow sends the email right away, in any environment, and returns
+// why it could not.
+func (s *SMTPSender) SendNow(to string, c Composer) error {
+	return s.send(to, c)
+}
+
 // send composes and dispatches an email message to the specified recipient using the configured SMTP server.
 func (s *SMTPSender) send(to string, c Composer) (err error) {
-	body, err := renderTemplate(c)
+	message, err := compose(app.Config().Email.From, to, c)
 	if err != nil {
 		return err
 	}
-
-	conf := app.Config().Email
-	message := mail.NewMsg()
-
-	err = message.From(conf.From)
-	if err != nil {
-		return fmt.Errorf("send email: %w", err)
-	}
-
-	err = message.To(to)
-	if err != nil {
-		return fmt.Errorf("send email: %w", err)
-	}
-
-	message.Subject("gopl: " + c.Subject())
-	message.SetBodyString(mail.TypeTextHTML, body)
 
 	err = s.client.DialAndSend(message)
 	if err != nil {
@@ -84,4 +75,39 @@ func (s *SMTPSender) send(to string, c Composer) (err error) {
 	}
 
 	return nil
+}
+
+// compose builds the message c makes, sent by the from address to the to
+// one, with its attachments.
+func compose(from, to string, c Composer) (*mail.Msg, error) {
+	body, err := renderTemplate(c)
+	if err != nil {
+		return nil, err
+	}
+
+	message := mail.NewMsg()
+
+	err = message.From(from)
+	if err != nil {
+		return nil, fmt.Errorf("send email: %w", err)
+	}
+
+	err = message.To(to)
+	if err != nil {
+		return nil, fmt.Errorf("send email: %w", err)
+	}
+
+	message.Subject("gopl: " + c.Subject())
+	message.SetBodyString(mail.TypeTextHTML, body)
+
+	if a, ok := c.(Attacher); ok {
+		for _, f := range a.Attachments() {
+			err = message.AttachReader(f.Name, bytes.NewReader(f.Data))
+			if err != nil {
+				return nil, fmt.Errorf("attach %s: %w", f.Name, err)
+			}
+		}
+	}
+
+	return message, nil
 }

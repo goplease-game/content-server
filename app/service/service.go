@@ -4,6 +4,7 @@ package service
 import (
 	"fmt"
 	"strings"
+	"sync"
 
 	z "github.com/Oudwins/zog"
 	"github.com/goplease-game/content-server/app"
@@ -33,6 +34,10 @@ var (
 type Service struct {
 	db     *repo.Repo
 	tracer trace.Tracer
+
+	// background is the work going on after the requests that started it,
+	// such as sending mail.
+	background sync.WaitGroup
 }
 
 // New is a factory function that creates and returns a new Service instance.
@@ -41,6 +46,12 @@ func New(db *app.DB, t trace.Tracer) *Service {
 		db:     repo.New(db, t),
 		tracer: t,
 	}
+}
+
+// Wait waits for the work the service does in the background, such as
+// sending mail, to finish.
+func (s *Service) Wait() {
+	s.background.Wait()
 }
 
 // Validatable indicates that the struct can be validated.

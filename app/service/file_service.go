@@ -40,7 +40,9 @@ func (s *Service) UploadFile(ctx context.Context, args UploadFileArgs) (*ds.File
 	ctx, span := s.tracer.Start(ctx, "UploadFile")
 	defer span.End()
 
-	if file.IsResizableImage(args.Name) {
+	// A feedback screenshot is checked when it is sent, against limits of
+	// its own: it is the screen as the player sees it.
+	if file.IsResizableImage(args.Name) && args.Purpose != ds.FilePurposeFeedbackScreenshot {
 		err := file.CheckImageDimensions(args.File)
 		if err != nil {
 			return nil, app.ErrUnprocessable(err.Error())
@@ -98,6 +100,19 @@ func (s *Service) UploadFile(ctx context.Context, args UploadFileArgs) (*ds.File
 		Temp:        args.Temp,
 	}
 
+	// The file is what it was uploaded as, for its purpose, even if the same
+	// content is stored already: only the stored content is shared.
+	f.Name = args.Name
+	if f.Name == "" {
+		f.Name = shortuuid.New()
+	}
+	f.Path = file.SafeName(f.Name)
+	f.Type = file.ResolveFileType(args.Name)
+	err = handleFilePurpose(f)
+	if err != nil {
+		return nil, err
+	}
+
 	existing, err := s.db.GetFileByHash(ctx, f.Hash)
 	if errors.Is(err, repo.ErrFileNotFound) {
 		err = nil
@@ -108,19 +123,6 @@ func (s *Service) UploadFile(ctx context.Context, args UploadFileArgs) (*ds.File
 
 	// new file
 	if existing == nil {
-		f.Name = args.Name
-		if f.Name == "" {
-			f.Name = shortuuid.New()
-		}
-		f.Path = file.SafeName(f.Name)
-		f.PreviewPath = ""
-		f.Type = file.ResolveFileType(args.Name)
-
-		err = handleFilePurpose(f)
-		if err != nil {
-			return nil, err
-		}
-
 		src, err := os.Open(tmp.Name()) //nolint:gosec
 		if err != nil {
 			return nil, err
@@ -148,12 +150,9 @@ func (s *Service) UploadFile(ctx context.Context, args UploadFileArgs) (*ds.File
 		return f, err
 	}
 
-	// use existing file
-	f.Name = existing.Name
+	// The same content is stored already: share it, keep the rest.
 	f.Path = existing.Path
 	f.PreviewPath = existing.PreviewPath
-	f.Type = existing.Type
-	f.Purpose = existing.Purpose
 	f.Size = existing.Size
 
 	err = s.CreateFile(ctx, f)
@@ -190,6 +189,13 @@ func handleFilePurpose(f *ds.File) error {
 			return app.InputError{"purpose": fmt.Sprintf("invalid file type for book cover, only %v types is accepted", file.ResizableImages)}
 		}
 		subDir = "book-covers"
+	case ds.FilePurposeFeedbackScreenshot:
+		if f.Type != file.TypeImage {
+			return app.InputError{"purpose": "invalid file type for feedback screenshot"}
+		}
+		subDir = "feedback-screenshots"
+	case ds.FilePurposeFeedbackGameLog:
+		subDir = "feedback-game-logs"
 	default:
 		return app.InputError{"purpose": "invalid purpose"}
 	}

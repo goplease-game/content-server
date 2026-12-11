@@ -76,6 +76,7 @@ jobs:
           email:
             driver: smtp
             from: "mail@gopl.dev"
+            feedback_to: "mail@gopl.dev"
             smtp:
               host: "live.smtp.mailtrap.io"
               port: 2525

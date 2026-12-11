@@ -100,6 +100,10 @@ email:
   # Default "From" email address used in outgoing emails.
   from: "mail@yourhost.dev"
 
+  # Where feedback players send from the game is mailed, with the game log
+  # and screenshot attached. Leave empty to only store it.
+  feedback_to: ""
+
   smtp:
     # SMTP server hostname.
     host: "smtp.mailtrap.io"

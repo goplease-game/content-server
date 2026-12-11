@@ -81,7 +81,9 @@ type ConfigT struct {
 		// Driver can be: smtp or test
 		Driver string `yaml:"driver"`
 		From   string `yaml:"from"`
-		SMTP   struct {
+		// FeedbackTo is where feedback players send is mailed; empty to not mail it.
+		FeedbackTo string `yaml:"feedback_to"`
+		SMTP       struct {
 			Host     string `yaml:"host"`
 			Port     int    `yaml:"port"`
 			Username string `yaml:"username"`
