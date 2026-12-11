@@ -17,6 +17,10 @@ var (
 	// ErrEmailNotExists indicates that no email was found in the TestSender's store for the given recipient address.
 	ErrEmailNotExists = errors.New("email for recipient not found")
 
+	// ErrTestSendFailed is what TestSender returns for an address set to
+	// fail with FailTestSendsTo.
+	ErrTestSendFailed = errors.New("test send failed")
+
 	// ErrEmailIsNotComposerType indicates that the value retrieved from the TestSender's storage
 	// was not of the expected Composer interface type.
 	ErrEmailIsNotComposerType = errors.New("email is not composer type")
@@ -26,11 +30,16 @@ var (
 // It stores sent emails for later inspection in tests instead of actually sending them.
 type TestSender struct {
 	emails sync.Map
+	// failing are the addresses sends to fail, see FailTestSendsTo.
+	failing sync.Map
 }
 
 // Send records the email and its recipient into the in-memory store.
 // In a test environment, this method returns nil to simulate a successful send operation.
 func (t *TestSender) Send(to string, c Composer) (err error) {
+	if _, ok := t.failing.Load(to); ok {
+		return fmt.Errorf("%s: %w", to, ErrTestSendFailed)
+	}
 	t.emails.Store(to, c)
 
 	return nil
@@ -68,4 +77,21 @@ func LoadTestEmail(to string) (c Composer, err error) {
 	}
 
 	return c, nil
+}
+
+// FailTestSendsTo makes the test driver fail to send to the address, to
+// test what happens then. It fails if the driver is not TestSender.
+func FailTestSendsTo(to string) error {
+	err := initDriver()
+	if err != nil {
+		return err
+	}
+
+	sender, ok := driver.(*TestSender)
+	if !ok {
+		return ErrDriverIsNotTestSender
+	}
+	sender.failing.Store(to, true)
+
+	return nil
 }

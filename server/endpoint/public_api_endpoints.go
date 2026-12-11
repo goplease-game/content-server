@@ -13,6 +13,9 @@ func (r *Router) PublicAPIEndpoints() {
 	r.GET("abilities/", r.handler.ListAbilities)
 	r.GET("parties/default/", r.handler.GetDefaultParty)
 
+	// feedback: guests can send it too
+	r.POST("feedback/", r.handler.CreateUserFeedback)
+
 	// users
 	r.Group("users").
 		POST("sign-up/", r.handler.UserSignUp).

@@ -118,7 +118,10 @@ func Request(t *testing.T, req RequestArgs) *httptest.ResponseRecorder {
 		test.CheckErr(t, err)
 	}
 
-	req.bodyReader = bytes.NewReader(body)
+	// A body of another kind, such as a multipart form, comes as it is.
+	if req.bodyReader == nil {
+		req.bodyReader = bytes.NewReader(body)
+	}
 
 	resp := makeRequest(t, req)
 

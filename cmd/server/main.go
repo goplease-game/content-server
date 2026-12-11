@@ -89,5 +89,8 @@ func main() {
 		return
 	}
 
+	// Mail still being sent goes before the database closes.
+	services.Wait()
+
 	log.Println(conf.App.Name + " (" + conf.App.Version + ") server closed")
 }

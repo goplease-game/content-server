@@ -1,0 +1,9 @@
+<p style="white-space: pre-wrap">{{.text}}</p>
+<table>
+    <tr><td><strong>From</strong></td><td>{{ if .username }}{{.username}} &lt;{{.user_email}}&gt;{{ else }}a guest{{ end }}</td></tr>
+    <tr><td><strong>Sent from</strong></td><td>{{.source}}{{ if .match_id }}, match {{.match_id}}{{ end }}</td></tr>
+    <tr><td><strong>Sent at</strong></td><td>{{.created_at}}</td></tr>
+    <tr><td><strong>Client</strong></td><td>{{.client}}</td></tr>
+    <tr><td><strong>Game log</strong></td><td>{{ if .game_log_url }}attached, also at <a href="{{.game_log_url}}">{{.game_log_url}}</a>{{ else }}not sent{{ end }}</td></tr>
+    <tr><td><strong>Screenshot</strong></td><td>{{ if .screenshot_url }}attached, also at <a href="{{.screenshot_url}}">{{.screenshot_url}}</a>{{ else }}not sent{{ end }}</td></tr>
+</table>
