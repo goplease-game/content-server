@@ -20,7 +20,7 @@ func (f *Factory) NewFile(overrideOpt ...ds.File) (m *ds.File) {
 		Hash:        random.String(),
 		Type:        file.TypeImage,
 		MimeType:    random.String(),
-		Purpose:     ds.FilePurposeBookCover,
+		Purpose:     ds.FilePurposeFeedbackScreenshot,
 		Size:        1,
 		CreatedAt:   time.Now(),
 		DeletedAt:   nil,

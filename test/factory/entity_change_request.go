@@ -30,7 +30,7 @@ func (f *Factory) NewEntityChangeRequest(overrideOpt ...ds.EntityChangeRequest) 
 }
 
 // CreateEntityChangeRequest creates and persists a new EntityChangeRequest to the repository.
-// Automatically creates associated Book and User entities if not provided in the override.
+// Automatically creates associated Page and User entities if not provided in the override.
 func (f *Factory) CreateEntityChangeRequest(overrideOpt ...ds.EntityChangeRequest) (
 	m *ds.EntityChangeRequest, err error) {
 	m = f.NewEntityChangeRequest(overrideOpt...)

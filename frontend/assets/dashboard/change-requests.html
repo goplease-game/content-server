@@ -1,4 +1,30 @@
 <div x-data="window.dashboardComponents['change-requests']()">
+    <!-- Pagination (top) -->
+    <div x-show="!error" class="flex items-center justify-between mb-4" x-cloak>
+        <div class="text-sm text-gray-500">
+            <span x-text="'Total: ' + data.count"></span>
+            <span class="mx-2">•</span>
+            <span x-text="'Page ' + pagination.page + ' of ' + totalPages"></span>
+        </div>
+
+        <div class="flex items-center gap-2" x-show="totalPages > 1">
+            <button class="btn btn-sm" :class="pagination.page === 1 ? 'btn-active' : ''"
+                    :disabled="loading" @click="gotoPage(1)">1</button>
+            <template x-if="showLeftDots">
+                <span class="px-1 select-none">...</span>
+            </template>
+            <template x-for="p in pageButtons" :key="p">
+                <button class="btn btn-sm" :class="p === pagination.page ? 'btn-active' : ''"
+                        :disabled="loading" @click="gotoPage(p)" x-text="p"></button>
+            </template>
+            <template x-if="showRightDots">
+                <span class="px-1 select-none">...</span>
+            </template>
+            <button class="btn btn-sm" :class="pagination.page === totalPages ? 'btn-active' : ''"
+                    :disabled="loading" @click="gotoPage(totalPages)" x-text="totalPages"></button>
+        </div>
+    </div>
+
     <div x-show="loading" class="flex justify-center py-8">
         <span class="loading loading-spinner loading-lg"></span>
     </div>
@@ -43,7 +69,7 @@
                         </button>
                     </td>
                     <td>
-                        <a :href="`/books/${req.entity_public_id}/`" x-text="req.entity_title" class="link-info" target="_blank"></a>
+                        <a :href="`/${req.entity_public_id}`" x-text="req.entity_title" class="link-info" target="_blank"></a>
                     </td>
                     <td x-text="req.entity_type"></td>
                     <td>
@@ -61,12 +87,29 @@
         </div>
     </div>
 
-    <!-- Pagination -->
-    <div x-show="data.total_pages > 1" class="flex justify-center mt-4" x-cloak>
-        <div class="join">
-            <button class="join-item btn" @click="changePage(pagination.page - 1)" :disabled="pagination.page <= 1">«</button>
-            <button class="join-item btn">Page <span x-text="pagination.page"></span></button>
-            <button class="join-item btn" @click="changePage(pagination.page + 1)" :disabled="pagination.page >= data.total_pages">»</button>
+    <!-- Pagination (bottom) -->
+    <div x-show="!loading && !error && data.data.length > 0" class="flex items-center justify-between mt-4" x-cloak>
+        <div class="text-sm text-gray-500">
+            <span x-text="'Total: ' + data.count"></span>
+            <span class="mx-2">•</span>
+            <span x-text="'Page ' + pagination.page + ' of ' + totalPages"></span>
+        </div>
+
+        <div class="flex items-center gap-2" x-show="totalPages > 1">
+            <button class="btn btn-sm" :class="pagination.page === 1 ? 'btn-active' : ''"
+                    :disabled="loading" @click="gotoPage(1)">1</button>
+            <template x-if="showLeftDots">
+                <span class="px-1 select-none">...</span>
+            </template>
+            <template x-for="p in pageButtons" :key="p">
+                <button class="btn btn-sm" :class="p === pagination.page ? 'btn-active' : ''"
+                        :disabled="loading" @click="gotoPage(p)" x-text="p"></button>
+            </template>
+            <template x-if="showRightDots">
+                <span class="px-1 select-none">...</span>
+            </template>
+            <button class="btn btn-sm" :class="pagination.page === totalPages ? 'btn-active' : ''"
+                    :disabled="loading" @click="gotoPage(totalPages)" x-text="totalPages"></button>
         </div>
     </div>
 

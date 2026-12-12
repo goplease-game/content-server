@@ -355,3 +355,21 @@ func checkFeedbackScreenshot(shot []byte) error {
 
 	return nil
 }
+
+// FilterUserFeedback returns a page of the feedback players sent, newest
+// first, for the admin dashboard.
+func (s *Service) FilterUserFeedback(ctx context.Context, f ds.UserFeedbackFilter) ([]ds.UserFeedback, int, error) {
+	ctx, span := s.tracer.Start(ctx, "FilterUserFeedback")
+	defer span.End()
+
+	return s.db.FilterUserFeedback(ctx, f)
+}
+
+// SetUserFeedbackResolved marks the feedback resolved, once the team has
+// dealt with it, or not.
+func (s *Service) SetUserFeedbackResolved(ctx context.Context, id ds.ID, resolved bool) error {
+	ctx, span := s.tracer.Start(ctx, "SetUserFeedbackResolved")
+	defer span.End()
+
+	return s.db.SetUserFeedbackResolved(ctx, id, resolved)
+}

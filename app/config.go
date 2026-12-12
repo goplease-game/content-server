@@ -69,14 +69,6 @@ type ConfigT struct {
 		} `yaml:"local_fs"`
 	} `yaml:"files"`
 
-	Entities struct {
-		Books struct {
-			Covers struct {
-				Path string `yaml:"path"`
-			} `yaml:"covers"`
-		} `yaml:"books"`
-	} `yaml:"entities"`
-
 	Email struct {
 		// Driver can be: smtp or test
 		Driver string `yaml:"driver"`

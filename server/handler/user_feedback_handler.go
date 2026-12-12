@@ -6,11 +6,13 @@ import (
 	"io"
 	"mime/multipart"
 	"net/http"
+	"strings"
 
 	"github.com/goplease-game/content-server/app"
 	"github.com/goplease-game/content-server/app/ds"
 	"github.com/goplease-game/content-server/app/service"
 	"github.com/goplease-game/content-server/server/request"
+	"github.com/goplease-game/content-server/server/response"
 )
 
 // feedbackBodyMaxLen is the largest feedback request accepted: the largest
@@ -121,4 +123,103 @@ func formFileBytes(r *http.Request, name string) ([]byte, error) {
 	}
 
 	return b, nil
+}
+
+// FilterUserFeedback lists the feedback players sent, newest first, with
+// the files sent with it, for the admin dashboard.
+//
+//	@ID			FilterUserFeedback
+//	@Summary	List feedback
+//	@Tags		feedback
+//	@Produce	json
+//	@Param		params	query		request.FilterUserFeedback	false	"Query parameters"
+//	@Success	200		{object}	response.FilterUserFeedback
+//	@Failure	401		{object}	Error	"Not an admin"
+//	@Failure	422		{object}	Error
+//	@Failure	500		{object}	Error
+//	@Router		/feedback/ [get]
+//	@Security	ApiKeyAuth
+func (h *Handler) FilterUserFeedback(w http.ResponseWriter, r *http.Request) {
+	ctx, span := h.tracer.Start(r.Context(), "FilterUserFeedback")
+	defer span.End()
+
+	var req request.FilterUserFeedback
+	bindQuery(r, &req)
+
+	if req.Source != "" && !req.Source.Valid() {
+		Abort(w, r, app.InputError{"source": "must be main_menu or match"})
+		return
+	}
+
+	// A negative page size would list all of it.
+	perPage := max(req.PerPage, 0)
+
+	data, count, err := h.service.FilterUserFeedback(ctx, ds.UserFeedbackFilter{
+		Page:      req.Page,
+		PerPage:   perPage,
+		Source:    req.Source,
+		Search:    strings.TrimSpace(req.Search),
+		Resolved:  req.Resolved,
+		WithCount: true,
+	})
+	if err != nil {
+		Abort(w, r, err)
+		return
+	}
+
+	if data == nil {
+		data = []ds.UserFeedback{}
+	}
+
+	jsonOK(w, response.FilterUserFeedback{
+		Data:  data,
+		Count: count,
+	})
+}
+
+// UpdateUserFeedback marks feedback resolved, once the team has dealt with
+// it, or unresolved again.
+//
+//	@ID			UpdateUserFeedback
+//	@Summary	Mark feedback resolved or not
+//	@Tags		feedback
+//	@Accept		json
+//	@Produce	json
+//	@Param		id		path		string						true	"Feedback ID"
+//	@Param		request	body		request.UpdateUserFeedback	true	"Request body"
+//	@Success	200		{object}	response.Status
+//	@Failure	401		{object}	Error	"Not an admin"
+//	@Failure	404		{object}	Error
+//	@Failure	422		{object}	Error
+//	@Failure	500		{object}	Error
+//	@Router		/feedback/{id}/ [patch]
+//	@Security	ApiKeyAuth
+func (h *Handler) UpdateUserFeedback(w http.ResponseWriter, r *http.Request) {
+	ctx, span := h.tracer.Start(r.Context(), "UpdateUserFeedback")
+	defer span.End()
+
+	id, err := idFromPath(r)
+	if err != nil {
+		Abort(w, r, err)
+		return
+	}
+
+	var req request.UpdateUserFeedback
+	err = bindJSON(r, &req)
+	if err != nil {
+		Abort(w, r, app.ErrBadRequest("Invalid JSON: %v", err))
+		return
+	}
+	if req.Resolved == nil {
+		Abort(w, r, app.InputError{"resolved": "is required"})
+		return
+	}
+
+	err = h.service.SetUserFeedbackResolved(ctx, id, *req.Resolved)
+	if err != nil {
+		Abort(w, r, err)
+		return
+	}
+
+	jsonSuccess(w)
 }

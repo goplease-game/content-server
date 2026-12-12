@@ -31,7 +31,7 @@ func (s *Service) GetPagesByPublicID(ctx context.Context, id ...string) ([]ds.Pa
 
 // GetPageByID retrieves a page by its ID from the database.
 func (s *Service) GetPageByID(ctx context.Context, id ds.ID) (*ds.Page, error) {
-	ctx, span := s.tracer.Start(ctx, "GetBookByID")
+	ctx, span := s.tracer.Start(ctx, "GetPageByID")
 	defer span.End()
 
 	return s.db.GetPageByID(ctx, id)
@@ -39,7 +39,7 @@ func (s *Service) GetPageByID(ctx context.Context, id ds.ID) (*ds.Page, error) {
 
 // CreatePage handles creation of a page.
 func (s *Service) CreatePage(ctx context.Context, page *ds.Page) (err error) {
-	ctx, span := s.tracer.Start(ctx, "CreateBook")
+	ctx, span := s.tracer.Start(ctx, "CreatePage")
 	defer span.End()
 
 	page.Content, err = app.MarkdownToHTML(page.ContentRaw)

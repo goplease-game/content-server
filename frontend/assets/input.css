@@ -36,3 +36,16 @@ footer {
         text-decoration: none;
     }
 }
+/* daisyUI keeps the drawer menu on its own GPU layer (will-change: transform).
+   After it slides back in, Chrome on a scaled screen draws that layer a fraction
+   of a pixel off, leaving a light 1px seam along the sidebar's right edge. */
+.drawer-side > .dashboard-sidebar {
+    will-change: auto;
+}
+
+/* Desktop collapse animates the column's width (see dashboard.templ). daisyUI's own
+   translate transition is kept for the mobile overlay. Enabled only after the first
+   paint, so a sidebar saved as collapsed doesn't animate shut on page load. */
+.drawer-side > .dashboard-sidebar-animate {
+    transition: translate 0.3s ease-out, width 0.3s ease-out;
+}

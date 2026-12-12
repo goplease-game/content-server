@@ -318,7 +318,7 @@ func ApplyPatch(text, patch string) (result string, err error) {
 // If the column name is not directly available in the error, it attempts to parse it
 // from the error detail message (e.g., "Key (username)=(test) already exists.").
 // For composite keys, it returns only the first column name
-// (e.g., "public_id" from "Key (public_id, type)=(things-fall-apart, book) already exists.").
+// (e.g., "public_id" from "Key (public_id, type)=(hello-world, page) already exists.").
 func IsUniqueViolation(err error) (column string, ok bool) {
 	pgErr, ok := errors.AsType[*pgconn.PgError](err)
 	if !ok {

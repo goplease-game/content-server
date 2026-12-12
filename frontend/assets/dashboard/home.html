@@ -3,17 +3,7 @@
         <span class="loading loading-spinner loading-lg"></span>
     </div>
 
-    <div x-show="!loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" x-cloak>
-        <div class="stat bg-white rounded-lg shadow">
-            <div class="stat-title">New Books</div>
-            <div class="stat-value text-primary" x-text="stats.newBooks">0</div>
-            <div class="stat-desc">Pending approval</div>
-        </div>
-        <div class="stat bg-white rounded-lg shadow">
-            <div class="stat-title">Book Edits</div>
-            <div class="stat-value text-secondary" x-text="stats.bookEdits">0</div>
-            <div class="stat-desc">Waiting review</div>
-        </div>
+    <div x-show="!loading" class="grid grid-cols-1 md:grid-cols-2 gap-4" x-cloak>
         <div class="stat bg-white rounded-lg shadow">
             <div class="stat-title">Page Edits</div>
             <div class="stat-value text-accent" x-text="stats.pageEdits">0</div>

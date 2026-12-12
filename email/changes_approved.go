@@ -12,7 +12,7 @@ type ChangesApproved struct {
 	ViewURL     string
 }
 
-// Subject returns the email subject for a book approval notification.
+// Subject returns the email subject for a changes approval notification.
 func (ChangesApproved) Subject() string {
 	return "Your changes have been approved!"
 }

@@ -79,7 +79,7 @@ func (r *Repo) CreateEntity(ctx context.Context, e *ds.Entity) error {
 	})
 }
 
-// UpdateEntity updates both entity and book tables.
+// UpdateEntity updates the entity's editable fields.
 func (r *Repo) UpdateEntity(ctx context.Context, e *ds.Entity) error {
 	_, span := r.tracer.Start(ctx, "UpdateEntity")
 	defer span.End()

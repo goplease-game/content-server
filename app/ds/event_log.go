@@ -38,7 +38,7 @@ type EventLog struct {
 //
 // The message format is {user} {verb} [{entityType} "{title}"]
 // e.g.
-//   - ognev.dev created book "Hello world"
+//   - ognev.dev created page "Hello world"
 //   - ognev.dev joined
 //
 // If Message is explicitly set, it is returned as-is. This is primarily used
@@ -55,9 +55,6 @@ func (l EventLog) RenderMessage() string {
 		b.WriteString(` "`)
 		if l.EntityPublicID != nil {
 			b.WriteString(`<a href="/`)
-			// if *l.EntityType == EntityTypeBook {
-			//	b.WriteString("books/")
-			// }
 			b.WriteString(*l.EntityPublicID)
 			b.WriteString(`/" class="link">`)
 		}

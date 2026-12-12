@@ -62,7 +62,7 @@ func (e *Entity) CreateRules() z.Shape {
 	}
 }
 
-// Data returns the editable fields of the Book as a key-value map.
+// Data returns the editable fields of the entity as a key-value map.
 func (e *Entity) Data() map[string]any {
 	topics := make([]string, len(e.Topics))
 	for i, t := range e.Topics {

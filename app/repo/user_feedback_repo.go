@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/goplease-game/content-server/app"
 	"github.com/goplease-game/content-server/app/ds"
 )
 
@@ -70,6 +71,66 @@ func (r *Repo) SetUserFeedbackMailed(ctx context.Context, id ds.ID, mailErr erro
 	}
 	if err != nil {
 		return fmt.Errorf("set user feedback mailed: %w", err)
+	}
+
+	return nil
+}
+
+// FilterUserFeedback returns a page of feedback matching f, newest first,
+// with who sent it.
+func (r *Repo) FilterUserFeedback(ctx context.Context, f ds.UserFeedbackFilter) (list []ds.UserFeedback, count int, err error) {
+	_, span := r.tracer.Start(ctx, "FilterUserFeedback")
+	defer span.End()
+
+	b := r.filter("user_feedback f", "f").
+		join("LEFT JOIN users u ON u.id = f.user_id").
+		columns(`
+			f.id,
+			f.user_id,
+			COALESCE(u.username, '') AS username,
+			f.text,
+			f.source,
+			COALESCE(f.match_id, '') AS match_id,
+			f.client_version,
+			f.os,
+			f.game_log_id,
+			f.screenshot_id,
+			f.mailed_at,
+			COALESCE(f.mail_error, '') AS mail_error,
+			f.resolved,
+			f.created_at`).
+		paginate(f.Page, f.PerPage).
+		whereIf(f.Source != "", "f.source", f.Source).
+		whereIf(f.Resolved != nil, "f.resolved", f.Resolved).
+		withCount(f.WithCount).
+		order("f.created_at", "desc").
+		withoutSoftDelete()
+	if f.Search != "" {
+		b.filterString("f.text", &ds.FilterString{Contains: &f.Search})
+	}
+
+	count, err = b.scan(ctx, &list)
+	if err != nil {
+		return nil, 0, fmt.Errorf("filter user feedback: %w", err)
+	}
+
+	return list, count, nil
+}
+
+// ErrUserFeedbackNotFound is returned when there is no feedback with the ID.
+var ErrUserFeedbackNotFound = app.ErrNotFound("feedback not found")
+
+// SetUserFeedbackResolved marks the feedback resolved or not.
+func (r *Repo) SetUserFeedbackResolved(ctx context.Context, id ds.ID, resolved bool) error {
+	ctx, span := r.tracer.Start(ctx, "SetUserFeedbackResolved")
+	defer span.End()
+
+	tag, err := r.getDB(ctx).Exec(ctx, `UPDATE user_feedback SET resolved = $2 WHERE id = $1`, id, resolved)
+	if err != nil {
+		return fmt.Errorf("set user feedback resolved: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrUserFeedbackNotFound
 	}
 
 	return nil

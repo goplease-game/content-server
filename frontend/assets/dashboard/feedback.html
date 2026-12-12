@@ -1,0 +1,274 @@
+<div x-data="window.dashboardComponents['feedback']()">
+    <!-- Filters -->
+    <form class="flex flex-wrap gap-2 mb-4" @submit.prevent="applyFilters()">
+        <div class="join">
+            <template x-for="s in statuses" :key="s.value">
+                <button type="button" class="join-item btn btn-sm"
+                        :class="filters.resolved === s.value ? 'btn-primary' : ''"
+                        @click="setStatus(s.value)" x-text="s.label"></button>
+            </template>
+        </div>
+        <select class="select select-sm w-auto" x-model="filters.source" @change="applyFilters()">
+            <option value="">All sources</option>
+            <option value="match">Match</option>
+            <option value="main_menu">Main menu</option>
+        </select>
+        <input type="search" class="input input-sm w-64" placeholder="Search text…"
+               x-model="filters.search" @input.debounce.400ms="applyFilters()">
+    </form>
+
+    <!-- Pagination (top) -->
+    <div x-show="!error" class="flex items-center justify-between mb-4" x-cloak>
+        <div class="text-sm text-gray-500">
+            <span x-text="'Total: ' + data.count"></span>
+            <span class="mx-2">•</span>
+            <span x-text="'Page ' + pagination.page + ' of ' + totalPages"></span>
+        </div>
+
+        <div class="flex items-center gap-2" x-show="totalPages > 1">
+            <button class="btn btn-sm" :class="pagination.page === 1 ? 'btn-active' : ''"
+                    :disabled="loading" @click="gotoPage(1)">1</button>
+            <template x-if="showLeftDots">
+                <span class="px-1 select-none">...</span>
+            </template>
+            <template x-for="p in pageButtons" :key="p">
+                <button class="btn btn-sm" :class="p === pagination.page ? 'btn-active' : ''"
+                        :disabled="loading" @click="gotoPage(p)" x-text="p"></button>
+            </template>
+            <template x-if="showRightDots">
+                <span class="px-1 select-none">...</span>
+            </template>
+            <button class="btn btn-sm" :class="pagination.page === totalPages ? 'btn-active' : ''"
+                    :disabled="loading" @click="gotoPage(totalPages)" x-text="totalPages"></button>
+        </div>
+    </div>
+
+    <div x-show="loading" class="flex justify-center py-8">
+        <span class="loading loading-spinner loading-lg"></span>
+    </div>
+
+    <!-- Error state -->
+    <div x-show="error" class="alert alert-error mb-4" x-cloak>
+        <span x-text="error"></span>
+    </div>
+
+    <!-- Table -->
+    <div x-show="!loading && !error" class="overflow-x-auto bg-white" x-cloak>
+        <table class="table table-zebra">
+            <thead>
+            <tr>
+                <th>Sent</th>
+                <th>From</th>
+                <th>Source</th>
+                <th>Text</th>
+                <th>Attached</th>
+                <th>Mail</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <template x-for="fb in data.data" :key="fb.id">
+                <tr class="cursor-pointer hover:bg-base-200" :class="fb.resolved && 'text-base-content/50'" @click="open(fb)">
+                    <td class="whitespace-nowrap" x-text="formatDate(fb.created_at)"></td>
+                    <td>
+                        <template x-if="fb.username">
+                            <a :href="`/users/${fb.username}/`" x-text="fb.username" class="link-info"
+                               target="_blank" @click.stop></a>
+                        </template>
+                        <template x-if="!fb.username">
+                            <span class="opacity-60 italic">guest</span>
+                        </template>
+                    </td>
+                    <td>
+                        <span class="badge badge-sm whitespace-nowrap"
+                              :class="fb.source === 'match' ? 'badge-info' : 'badge-ghost'"
+                              x-text="sourceLabel(fb.source)"></span>
+                    </td>
+                    <td class="max-w-md">
+                        <div class="line-clamp-2 break-words" x-text="fb.text"></div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <span x-show="fb.screenshot_id" class="badge badge-sm badge-outline">screenshot</span>
+                        <span x-show="fb.game_log_id" class="badge badge-sm badge-outline">log</span>
+                    </td>
+                    <td>
+                        <span x-show="fb.mailed_at" class="badge badge-sm badge-success">sent</span>
+                        <span x-show="!fb.mailed_at && fb.mail_error" class="badge badge-sm badge-error"
+                              :title="fb.mail_error">failed</span>
+                    </td>
+                    <td class="text-right">
+                        <div class="tooltip tooltip-left" :data-tip="fb.resolved ? 'Reopen' : 'Resolve'">
+                            <button type="button" class="btn btn-sm btn-circle"
+                                    :class="fb.resolved ? 'btn-ghost' : 'btn-success btn-outline'"
+                                    :aria-label="fb.resolved ? 'Reopen' : 'Resolve'"
+                                    :disabled="!!updating[fb.id]"
+                                    @click.stop="setResolved(fb, !fb.resolved)">
+                                <span class="loading loading-spinner loading-xs" x-show="updating[fb.id]" x-cloak></span>
+                                <!-- check: resolve -->
+                                <svg x-show="!updating[fb.id] && !fb.resolved" xmlns="http://www.w3.org/2000/svg"
+                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                     stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5"/>
+                                </svg>
+                                <!-- rotate back: reopen -->
+                                <svg x-show="!updating[fb.id] && fb.resolved" xmlns="http://www.w3.org/2000/svg"
+                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                     stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                    <path d="M3 3v5h5"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </template>
+            </tbody>
+        </table>
+
+        <!-- Empty state -->
+        <div x-show="data.data.length === 0" class="text-center py-8 text-gray-500">
+            <span x-text="filters.resolved === 'false' ? 'Nothing to resolve' : 'No feedback'"></span>
+        </div>
+    </div>
+
+    <!-- Pagination (bottom) -->
+    <div x-show="!loading && !error && data.data.length > 0" class="flex items-center justify-between mt-4" x-cloak>
+        <div class="text-sm text-gray-500">
+            <span x-text="'Total: ' + data.count"></span>
+            <span class="mx-2">•</span>
+            <span x-text="'Page ' + pagination.page + ' of ' + totalPages"></span>
+        </div>
+
+        <div class="flex items-center gap-2" x-show="totalPages > 1">
+            <button class="btn btn-sm" :class="pagination.page === 1 ? 'btn-active' : ''"
+                    :disabled="loading" @click="gotoPage(1)">1</button>
+            <template x-if="showLeftDots">
+                <span class="px-1 select-none">...</span>
+            </template>
+            <template x-for="p in pageButtons" :key="p">
+                <button class="btn btn-sm" :class="p === pagination.page ? 'btn-active' : ''"
+                        :disabled="loading" @click="gotoPage(p)" x-text="p"></button>
+            </template>
+            <template x-if="showRightDots">
+                <span class="px-1 select-none">...</span>
+            </template>
+            <button class="btn btn-sm" :class="pagination.page === totalPages ? 'btn-active' : ''"
+                    :disabled="loading" @click="gotoPage(totalPages)" x-text="totalPages"></button>
+        </div>
+    </div>
+
+    <!-- Details modal -->
+    <dialog class="modal" x-ref="detailsModal" @close="onClose()">
+        <div class="modal-box w-11/12 max-w-5xl">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="Close">✕</button>
+            </form>
+
+            <template x-if="selected">
+                <div>
+                    <div class="flex items-center gap-4 pr-8">
+                        <h3 class="font-bold text-lg">
+                            Feedback from
+                            <span x-text="selected.username || 'a guest'"></span>
+                        </h3>
+                        <span x-show="selected.resolved" class="badge badge-success badge-sm">resolved</span>
+                        <button type="button" class="btn btn-sm ml-auto"
+                                :class="selected.resolved ? 'btn-ghost' : 'btn-success'"
+                                :disabled="!!updating[selected.id]"
+                                @click="setResolved(selected, !selected.resolved)">
+                            <span class="loading loading-spinner loading-xs" x-show="updating[selected.id]" x-cloak></span>
+                            <span x-text="selected.resolved ? 'Reopen' : 'Mark resolved'"></span>
+                        </button>
+                    </div>
+
+                    <!-- Text -->
+                    <div class="mt-4 p-4 bg-base-200 rounded-box whitespace-pre-wrap break-words" x-text="selected.text"></div>
+
+                    <!-- Details -->
+                    <table class="table table-sm mt-4">
+                        <tbody>
+                        <tr>
+                            <th class="w-40">Sent</th>
+                            <td x-text="formatDate(selected.created_at)"></td>
+                        </tr>
+                        <tr>
+                            <th>Source</th>
+                            <td x-text="sourceLabel(selected.source)"></td>
+                        </tr>
+                        <tr x-show="selected.match_id">
+                            <th>Match</th>
+                            <td class="font-mono text-sm" x-text="selected.match_id"></td>
+                        </tr>
+                        <tr>
+                            <th>Client version</th>
+                            <td class="font-mono text-sm" x-text="selected.client_version || '—'"></td>
+                        </tr>
+                        <tr>
+                            <th>OS</th>
+                            <td x-text="selected.os || '—'"></td>
+                        </tr>
+                        <tr>
+                            <th>Mail</th>
+                            <td>
+                                <span x-show="selected.mailed_at" x-text="'sent ' + formatDate(selected.mailed_at)"></span>
+                                <span x-show="!selected.mailed_at && selected.mail_error" class="text-error"
+                                      x-text="'failed: ' + selected.mail_error"></span>
+                                <span x-show="!selected.mailed_at && !selected.mail_error" class="opacity-60">not sent</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Screenshot -->
+                    <div class="mt-4" x-show="selected.screenshot_id">
+                        <h4 class="font-semibold mb-2">Screenshot</h4>
+                        <a :href="fileURL(selected.screenshot_id)" target="_blank" title="Open full size">
+                            <img :src="fileURL(selected.screenshot_id)" alt="Screenshot of the game"
+                                 class="max-w-full rounded-box border border-base-300">
+                        </a>
+                    </div>
+
+                    <!-- Game log -->
+                    <div class="mt-4" x-show="selected.game_log_id">
+                        <div class="flex items-center gap-4 mb-2">
+                            <h4 class="font-semibold">Game log</h4>
+                            <span class="text-sm opacity-60" x-show="gameLog.length" x-text="gameLog.length + ' lines'"></span>
+                            <label class="label text-sm ml-auto">
+                                <input type="checkbox" class="checkbox checkbox-sm" x-model="showTags">
+                                Show tags
+                            </label>
+                            <a :href="fileURL(selected.game_log_id)" target="_blank" class="link link-info text-sm">Raw JSON</a>
+                        </div>
+
+                        <div x-show="gameLogLoading">
+                            <span class="loading loading-spinner loading-sm"></span>
+                        </div>
+                        <div class="alert alert-error" x-show="gameLogError" x-cloak>
+                            <span x-text="gameLogError"></span>
+                        </div>
+
+                        <div class="max-h-96 overflow-y-auto border border-base-300 rounded-box"
+                             x-show="!gameLogLoading && !gameLogError">
+                            <table class="table table-xs">
+                                <tbody>
+                                <template x-for="(line, i) in gameLog" :key="i">
+                                    <tr>
+                                        <td class="font-mono whitespace-nowrap opacity-60" x-text="logTime(line.time)"></td>
+                                        <td class="whitespace-nowrap opacity-60" x-text="line.kind"></td>
+                                        <td class="font-mono break-words" x-text="logText(line.text)"></td>
+                                    </tr>
+                                </template>
+                                </tbody>
+                            </table>
+                            <div x-show="gameLog.length === 0" class="text-center py-4 opacity-60">The log is empty</div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <form method="dialog" class="modal-backdrop">
+            <button aria-label="Close backdrop">close</button>
+        </form>
+    </dialog>
+</div>

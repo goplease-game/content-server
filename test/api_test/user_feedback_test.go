@@ -14,10 +14,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/goplease-game/content-server/app"
 	"github.com/goplease-game/content-server/app/ds"
 	"github.com/goplease-game/content-server/app/service"
 	"github.com/goplease-game/content-server/email"
 	"github.com/goplease-game/content-server/file"
+	"github.com/goplease-game/content-server/server/response"
+	"github.com/goplease-game/content-server/test"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -597,10 +600,10 @@ func TestCreateUserFeedbackScreenshotSameAsOtherFile(t *testing.T) {
 	loginAsNewUser(t)
 	shot := testPNG(t)
 
-	cover, err := tt.Service.UploadFile(context.Background(), service.UploadFileArgs{
-		Name:    "cover.png",
+	other, err := tt.Service.UploadFile(context.Background(), service.UploadFileArgs{
+		Name:    "game-log.png",
 		OwnerID: authUser.ID,
-		Purpose: ds.FilePurposeBookCover,
+		Purpose: ds.FilePurposeFeedbackGameLog,
 		File:    memFile{bytes.NewReader(shot)},
 	})
 	require.NoError(t, err)
@@ -614,12 +617,174 @@ func TestCreateUserFeedbackScreenshotSameAsOtherFile(t *testing.T) {
 	_, screenshot := feedbackAttachments(t, fb.ID)
 	assert.Equal(t, shot, screenshot)
 
-	stored, err := tt.Service.GetFileByID(context.Background(), cover.ID)
+	stored, err := tt.Service.GetFileByID(context.Background(), other.ID)
 	require.NoError(t, err)
-	assert.Equal(t, ds.FilePurposeBookCover, stored.Purpose, "the other file stays as it was")
+	assert.Equal(t, ds.FilePurposeFeedbackGameLog, stored.Purpose, "the other file stays as it was")
 }
 
 // memFile is a file held in memory.
 type memFile struct{ *bytes.Reader }
 
 func (memFile) Close() error { return nil }
+
+func TestFilterUserFeedback(t *testing.T) {
+	loginAsNewUser(t)
+	sender := authUser
+	// A word only this run's feedback has, to find it among the rest.
+	word := ds.NewID().String()
+	entries := testGameLog(2)
+
+	var fromMatch, fromMenu ds.UserFeedback
+	sendFeedback(t, feedbackReq{
+		Text:          "units overlap " + word,
+		Source:        ds.FeedbackFromMatch,
+		MatchID:       "arena-7",
+		ClientVersion: "abc123",
+		OS:            "Linux",
+		GameLog:       entries,
+		Screenshot:    testPNG(t),
+	}, http.StatusCreated, &fromMatch)
+	sendFeedback(t, feedbackReq{
+		Text:   "nice game " + strings.ToUpper(word),
+		Source: ds.FeedbackFromMainMenu,
+	}, http.StatusCreated, &fromMenu)
+
+	loginAsNewUser(t)
+	_ = loginAsAdmin(t)
+	t.Cleanup(func() { app.Config().Admins = []string{} })
+
+	var resp response.FilterUserFeedback
+	GET(t, "feedback/?search="+word, &resp)
+	require.Equal(t, 2, resp.Count)
+	require.Len(t, resp.Data, 2)
+
+	// Newest first, the search ignoring case.
+	assert.Equal(t, fromMenu.ID, resp.Data[0].ID)
+	got := resp.Data[1]
+	assert.Equal(t, fromMatch.ID, got.ID)
+	assert.Equal(t, sender.ID, got.UserID)
+	assert.Equal(t, sender.Username, got.Username)
+	assert.Equal(t, ds.FeedbackFromMatch, got.Source)
+	assert.Equal(t, "arena-7", got.MatchID)
+	assert.Equal(t, "abc123", got.ClientVersion)
+	assert.Equal(t, "Linux", got.OS)
+	gameLog, screenshot := feedbackAttachments(t, got.ID)
+	assert.Equal(t, gameLog, loadFeedbackFile(t, &got.GameLogID, ds.FilePurposeFeedbackGameLog))
+	assert.Equal(t, screenshot, loadFeedbackFile(t, &got.ScreenshotID, ds.FilePurposeFeedbackScreenshot))
+
+	// Feedback from the main menu has no files.
+	assert.True(t, resp.Data[0].GameLogID.IsNil())
+	assert.True(t, resp.Data[0].ScreenshotID.IsNil())
+
+	GET(t, "feedback/?source=main_menu&search="+word, &resp)
+	require.Len(t, resp.Data, 1)
+	assert.Equal(t, fromMenu.ID, resp.Data[0].ID)
+
+	GET(t, "feedback/?per_page=1&page=2&search="+word, &resp)
+	assert.Equal(t, 2, resp.Count)
+	require.Len(t, resp.Data, 1)
+	assert.Equal(t, fromMatch.ID, resp.Data[0].ID)
+
+	Request(t, RequestArgs{
+		method:       http.MethodGet,
+		path:         "feedback/?source=lobby",
+		assertStatus: http.StatusUnprocessableEntity,
+	})
+}
+
+func TestFilterUserFeedbackAdminOnly(t *testing.T) {
+	loginAsNewUser(t)
+	app.Config().Admins = []string{}
+
+	Request(t, RequestArgs{
+		method:       http.MethodGet,
+		path:         "feedback/",
+		assertStatus: http.StatusUnauthorized,
+	})
+}
+
+func TestFilterUserFeedbackGuest(t *testing.T) {
+	withoutCookieAuth(t)
+	_, err := tt.DB.Exec(context.Background(), "DELETE FROM user_feedback WHERE user_id IS NULL")
+	require.NoError(t, err)
+
+	word := ds.NewID().String()
+	var fb ds.UserFeedback
+	sendFeedback(t, feedbackReq{Text: "hi " + word, Source: ds.FeedbackFromMainMenu}, http.StatusCreated, &fb)
+
+	loginAsNewUser(t)
+	_ = loginAsAdmin(t)
+	t.Cleanup(func() { app.Config().Admins = []string{} })
+
+	var resp response.FilterUserFeedback
+	GET(t, "feedback/?search="+word, &resp)
+	require.Len(t, resp.Data, 1)
+	assert.Equal(t, fb.ID, resp.Data[0].ID)
+	assert.True(t, resp.Data[0].UserID.IsNil())
+	assert.Empty(t, resp.Data[0].Username)
+}
+
+// resolveFeedback marks the feedback resolved or not, expecting status.
+func resolveFeedback(t *testing.T, id ds.ID, body any, status int) {
+	t.Helper()
+
+	Request(t, RequestArgs{
+		method:       http.MethodPatch,
+		path:         pf("feedback/%s/", id),
+		body:         body,
+		assertStatus: status,
+	})
+}
+
+func TestUpdateUserFeedbackResolved(t *testing.T) {
+	loginAsNewUser(t)
+	word := ds.NewID().String()
+	var first, second ds.UserFeedback
+	sendFeedback(t, feedbackReq{Text: "first " + word, Source: ds.FeedbackFromMainMenu}, http.StatusCreated, &first)
+	sendFeedback(t, feedbackReq{Text: "second " + word, Source: ds.FeedbackFromMainMenu}, http.StatusCreated, &second)
+
+	loginAsNewUser(t)
+	_ = loginAsAdmin(t)
+	t.Cleanup(func() { app.Config().Admins = []string{} })
+
+	// New feedback is unresolved.
+	var resp response.FilterUserFeedback
+	GET(t, "feedback/?search="+word, &resp)
+	require.Len(t, resp.Data, 2)
+	assert.False(t, resp.Data[0].Resolved)
+	assert.False(t, resp.Data[1].Resolved)
+
+	resolveFeedback(t, first.ID, map[string]any{"resolved": true}, http.StatusOK)
+	test.AssertInDB(t, tt.DB, "user_feedback", test.Data{"id": first.ID, "resolved": true})
+
+	GET(t, "feedback/?resolved=false&search="+word, &resp)
+	require.Len(t, resp.Data, 1)
+	assert.Equal(t, second.ID, resp.Data[0].ID)
+	assert.Equal(t, 1, resp.Count)
+
+	GET(t, "feedback/?resolved=true&search="+word, &resp)
+	require.Len(t, resp.Data, 1)
+	assert.Equal(t, first.ID, resp.Data[0].ID)
+	assert.True(t, resp.Data[0].Resolved)
+
+	GET(t, "feedback/?search="+word, &resp)
+	assert.Len(t, resp.Data, 2)
+
+	// Reopened, it is unresolved again.
+	resolveFeedback(t, first.ID, map[string]any{"resolved": false}, http.StatusOK)
+	GET(t, "feedback/?resolved=false&search="+word, &resp)
+	assert.Len(t, resp.Data, 2)
+
+	resolveFeedback(t, first.ID, map[string]any{}, http.StatusUnprocessableEntity)
+	resolveFeedback(t, ds.NewID(), map[string]any{"resolved": true}, http.StatusNotFound)
+}
+
+func TestUpdateUserFeedbackAdminOnly(t *testing.T) {
+	loginAsNewUser(t)
+	var fb ds.UserFeedback
+	sendFeedback(t, feedbackReq{Text: "hi", Source: ds.FeedbackFromMainMenu}, http.StatusCreated, &fb)
+	app.Config().Admins = []string{}
+
+	resolveFeedback(t, fb.ID, map[string]any{"resolved": true}, http.StatusUnauthorized)
+	test.AssertInDB(t, tt.DB, "user_feedback", test.Data{"id": fb.ID, "resolved": false})
+}

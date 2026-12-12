@@ -2,7 +2,7 @@ package ds
 
 import "time"
 
-// Topic represents a topic scoped to a specific entity type (e.g. "book").
+// Topic represents a topic scoped to a specific entity type (e.g. "page").
 // Topics are linked to entities through the entity_topics pivot table.
 type Topic struct {
 	ID          ID         `json:"id,omitzero"`

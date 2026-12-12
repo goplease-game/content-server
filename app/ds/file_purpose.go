@@ -6,8 +6,6 @@ import "slices"
 type FilePurpose string
 
 const (
-	// FilePurposeBookCover marks a file used as a book cover image.
-	FilePurposeBookCover FilePurpose = "book-cover"
 	// FilePurposeFeedbackScreenshot marks a screenshot of the game a player
 	// sent with feedback.
 	FilePurposeFeedbackScreenshot FilePurpose = "feedback-screenshot"
@@ -17,12 +15,22 @@ const (
 )
 
 var filePurposes = []FilePurpose{
-	FilePurposeBookCover,
 	FilePurposeFeedbackScreenshot,
 	FilePurposeFeedbackGameLog,
 }
 
+// uploadablePurposes are the purposes users upload files for themselves,
+// through the files API. None for now: the files sent with feedback are
+// stored with it, not uploaded on their own.
+var uploadablePurposes = []FilePurpose{}
+
 // Valid ...
 func (p FilePurpose) Valid() bool {
 	return slices.Contains(filePurposes, p)
+}
+
+// Uploadable reports whether users can upload a file for p through the
+// files API.
+func (p FilePurpose) Uploadable() bool {
+	return slices.Contains(uploadablePurposes, p)
 }

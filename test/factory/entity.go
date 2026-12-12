@@ -24,7 +24,7 @@ func (f *Factory) NewEntity(overrideOpt ...ds.Entity) (m *ds.Entity) {
 		updatedAt = random.NilOrValue(fake.DateRange(createdAt.AddDate(0, -12, -25), createdAt), 50)
 	}
 
-	title := fake.BookTitle()
+	title := random.Title()
 
 	m = &ds.Entity{
 		ID:            ds.NewID(),

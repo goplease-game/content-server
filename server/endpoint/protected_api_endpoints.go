@@ -29,6 +29,11 @@ func (r *Router) ProtectedAPIEndpoints() {
 		PUT("/{id}/apply/", r.handler.ApplyChangeRequest).
 		PUT("/{id}/reject/", r.handler.RejectChangeRequest)
 
+	// feedback players sent; they send it through the public API
+	r.Group("/feedback/", r.mw.AdminOnly).
+		GET("/", r.handler.FilterUserFeedback).
+		PATCH("/{id}/", r.handler.UpdateUserFeedback)
+
 	r.POST("/device-auth/{code}/approve/", r.handler.ApproveDeviceAuthRequest)
 	r.POST("/device-auth/{code}/deny/", r.handler.DenyDeviceAuthRequest)
 

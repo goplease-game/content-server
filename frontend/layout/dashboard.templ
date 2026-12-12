@@ -14,10 +14,10 @@ templ Dashboard(d Data) {
 </head>
 <body class="bg-gray-100 font-sans w-full" x-data="dashboardApp()" x-init="init()">
 <div class="drawer lg:drawer-open">
-    <input id="my-drawer-4" type="checkbox" class="drawer-toggle"/>
+    <input id="my-drawer-4" type="checkbox" class="drawer-toggle" x-ref="drawerToggle"/>
     <div class="drawer-content">
         <nav class="navbar w-full bg-gray-600 text-neutral-content">
-            <label for="my-drawer-4" aria-label="open sidebar" class="btn btn-square btn-ghost">
+            <button type="button" aria-label="Toggle sidebar" class="btn btn-square btn-ghost" @click="toggleSidebar()">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round"
                      stroke-linecap="round" stroke-width="2" fill="none" stroke="currentColor"
                      class="my-1.5 inline-block size-4">
@@ -25,7 +25,7 @@ templ Dashboard(d Data) {
                     <path d="M9 4v16"></path>
                     <path d="M14 10l2 2l-2 2"></path>
                 </svg>
-            </label>
+            </button>
             <div class="px-4" x-text="currentTitle"></div>
             <!-- Loading indicator -->
             <div class="ml-auto mr-4" x-show="loadingTemplate" x-cloak>
@@ -48,15 +48,19 @@ templ Dashboard(d Data) {
             </div>
 
             <!-- Dynamic content container -->
-            <div id="dashboard-content" x-show="!loadingTemplate && !templateError" x-html="templateContent" x-cloak>
+            <div id="dashboard-content" x-show="!loadingTemplate && !templateError" x-ref="content" x-cloak>
             </div>
         </div>
     </div>
 
     <div class="drawer-side is-drawer-close:overflow-visible max-w-75">
         <label for="my-drawer-4" aria-label="close sidebar" class="drawer-overlay"></label>
-        <div class="flex min-h-full flex-col items-start bg-gray-600 text-neutral-content">
-            <div class="p-5">
+        <!-- On desktop collapsing shrinks this column to zero, so the page slides along with it;
+             the inner block keeps its width so nothing wraps while it shrinks. -->
+        <div class="min-h-full w-40 overflow-hidden bg-gray-600 text-neutral-content dashboard-sidebar"
+             :class="{'lg:w-0': sidebarCollapsed, 'dashboard-sidebar-animate': sidebarAnimate}">
+        <div class="flex min-h-full w-40 flex-col items-start">
+            <div class="w-full truncate p-5" title={ d.User.Username }>
                 @icon.User()
                 { d.User.Username }
             </div>
@@ -71,18 +75,18 @@ templ Dashboard(d Data) {
                 </li>
 
                 <li>
-                    <a @click.prevent="navigate('new-books')" href="#new-books"
-                       :class="{'dashboard-menu-active': currentRoute === 'new-books'}">
-                        @icon.BookPlus()
-                        New books
+                    <a @click.prevent="navigate('change-requests')" href="#change-requests"
+                       :class="{'dashboard-menu-active': currentRoute === 'change-requests'}">
+                        @icon.FileCheck()
+                        Edits
                     </a>
                 </li>
 
                 <li>
-                    <a @click.prevent="navigate('change-requests')" href="#change-requests"
-                       :class="{'dashboard-menu-active': currentRoute === 'change-requests'}">
-                        @icon.BookCheck()
-                        Edits
+                    <a @click.prevent="navigate('feedback')" href="#feedback"
+                       :class="{'dashboard-menu-active': currentRoute === 'feedback'}">
+                        @icon.MessageText()
+                        Feedback
                     </a>
                 </li>
 
@@ -95,6 +99,7 @@ templ Dashboard(d Data) {
                     @icon.LogOut()
                     Sign out</a></li>
             </ul>
+        </div>
         </div>
     </div>
 </div>

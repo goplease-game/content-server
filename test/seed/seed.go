@@ -136,11 +136,20 @@ func (s *Seed) All(ctx context.Context, count int) (err error) {
 		return err
 	}
 
+	// Fewer feedback than users: most players never send any.
+	err = s.Feedback(ctx, max(count/feedbackPerUsers, 1))
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 
 // matchesPerUser is how many matches All seeds for each seeded user.
 const matchesPerUser = 3
+
+// feedbackPerUsers is for how many seeded users All seeds one feedback.
+const feedbackPerUsers = 4
 
 // RandomUserID returns a random user ID.
 //

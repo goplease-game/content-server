@@ -2,8 +2,6 @@ window.dashboardComponents['home'] = function homeComponent() {
     return {
         loading: false,
         stats: {
-            newBooks: 0,
-            bookEdits: 0,
             pageEdits: 0,
             totalActions: 0
         },

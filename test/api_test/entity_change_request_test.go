@@ -31,11 +31,11 @@ func TestGetChangeRequestDiff(t *testing.T) {
 
 func TestFilterChangeRequest(t *testing.T) {
 	user := create[ds.User](t)
-	book := create[ds.Page](t)
+	page := create[ds.Page](t)
 
-	summaryPatch := random.Patch(book.Summary)
+	summaryPatch := random.Patch(page.Summary)
 	cr := create(t, ds.EntityChangeRequest{
-		EntityID: book.ID,
+		EntityID: page.ID,
 		UserID:   user.ID,
 		Status:   ds.EntityChangePending,
 		Diff: map[string]any{
@@ -46,7 +46,7 @@ func TestFilterChangeRequest(t *testing.T) {
 	var resp response.ChangeRequestDiff
 	GET(t, pf("change-requests/%s/diff/", cr.ID), &resp)
 
-	diffedSummary, err := diff.ComputeFromPatch(book.Summary, summaryPatch)
+	diffedSummary, err := diff.ComputeFromPatch(page.Summary, summaryPatch)
 	test.CheckErr(t, err)
 
 	assert.Len(t, resp.Diff, 1)
@@ -58,9 +58,9 @@ func TestRejectChangeRequest(t *testing.T) {
 	admin := loginAsAdmin(t)
 
 	user := create[ds.User](t)
-	book := create[ds.Page](t)
+	page := create[ds.Page](t)
 	cr := create(t, ds.EntityChangeRequest{
-		EntityID: book.ID,
+		EntityID: page.ID,
 		UserID:   user.ID,
 		Status:   ds.EntityChangePending,
 		Diff: map[string]any{
@@ -88,8 +88,8 @@ func TestRejectChangeRequest(t *testing.T) {
 	emailVars := test.LoadEmailVars(t, user.Email)
 	assert.Len(t, emailVars, 4)
 	assert.Equal(t, user.Username, emailVars["username"])
-	assert.Equal(t, book.Title, emailVars["entity_title"])
-	assert.Equal(t, app.ServerURL(book.ViewURL()), emailVars["view_url"])
+	assert.Equal(t, page.Title, emailVars["entity_title"])
+	assert.Equal(t, app.ServerURL(page.ViewURL()), emailVars["view_url"])
 	assert.Equal(t, req.Note, emailVars["note"])
 }
 

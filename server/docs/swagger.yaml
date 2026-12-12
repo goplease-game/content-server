@@ -1,49 +1,249 @@
 definitions:
-  ds.Book:
+  ability.Ability:
     properties:
-      authors:
-        items:
-          $ref: '#/definitions/ds.BookAuthor'
-        type: array
-      cover_file_id:
-        type: string
-      created_at:
+      activation:
+        $ref: '#/definitions/ability.ActivationType'
+      area:
+        $ref: '#/definitions/ability.AreaType'
+      area_radius:
+        type: integer
+      attack_req:
+        allOf:
+        - $ref: '#/definitions/ability.AttackReq'
+        description: |-
+          AttackReq limits the ability to melee or ranged units.
+          Empty means any unit can take it, see Requirement.
+      cooldown:
+        type: integer
+      damage_hint:
         type: string
       description:
         type: string
-      homepage:
+      effect:
+        $ref: '#/definitions/ability.Effect'
+      id:
+        $ref: '#/definitions/ability.ID'
+      is_passive:
+        type: boolean
+      name:
+        type: string
+      range:
+        type: integer
+      tags:
+        description: Tags say what the ability does, see Tag. Filled in by ByID.
+        items:
+          $ref: '#/definitions/ability.Tag'
+        type: array
+      target_mode:
+        $ref: '#/definitions/ability.TargetMode'
+      targets_corpses:
+        description: |-
+          TargetsCorpses reports whether the ability can hit or move corpses,
+          both friendly and enemy, regardless of TargetMode.
+        type: boolean
+      type:
+        $ref: '#/definitions/ability.Type'
+    type: object
+  ability.ActivationType:
+    enum:
+    - instant
+    - select_ally
+    - select_ally_or_self
+    - select_enemy
+    - select_any_unit
+    - select_free_cell
+    - select_any
+    type: string
+    x-enum-varnames:
+    - Instant
+    - SelectAlly
+    - SelectAllyOrSelf
+    - SelectEnemy
+    - SelectAnyUnit
+    - SelectFreeCell
+    - SelectAny
+  ability.AreaType:
+    enum:
+    - line
+    - circle
+    type: string
+    x-enum-varnames:
+    - AreaLine
+    - AreaCircle
+  ability.AttackReq:
+    enum:
+    - any
+    - melee
+    - ranged
+    type: string
+    x-enum-varnames:
+    - AttackAny
+    - AttackMelee
+    - AttackRanged
+  ability.Effect:
+    properties:
+      add_ap:
+        type: integer
+      add_atk:
+        type: integer
+      add_hp:
+        type: integer
+      add_shield:
+        type: integer
+      apply_status:
+        $ref: '#/definitions/status.Type'
+      bonus_damage:
+        type: integer
+      deal_alt_damage:
+        type: integer
+      deal_damage:
+        type: integer
+      heal_hp:
+        type: integer
+      pull:
+        description: Pull is how many cells the target is pulled towards the caster.
+        type: integer
+    type: object
+  ability.ID:
+    enum:
+    - ""
+    - basic_melee_attack
+    - basic_range_attack
+    - basic_magic_attack
+    - fortify
+    - provoke
+    - shield_bash
+    - undying_will
+    - battle_cry
+    - idolihu_spin
+    - power_push
+    - frenzy
+    - piercing_shot
+    - hunters_mark
+    - hamstring_shot
+    - cover_fire
+    - shadow_step
+    - gang_up
+    - eliminate
+    - opportunity
+    - translocation
+    - time_warp
+    - purge
+    - focus_field
+    - heal
+    - equalize
+    - purify
+    - bottomless_vial
+    - venom_blade
+    - haste
+    - disrupt
+    - executioner
+    - bodyguard
+    - steady_aim
+    - grappling_hook
+    - corpse_explosion
+    - fireball
+    type: string
+    x-enum-varnames:
+    - Unknown
+    - BasicMeleeAttack
+    - BasicRangeAttack
+    - BasicMagicAttack
+    - Fortify
+    - Provoke
+    - ShieldBash
+    - UndyingWill
+    - BattleCry
+    - IdolihuSpin
+    - PowerPush
+    - Frenzy
+    - PiercingShot
+    - HuntersMark
+    - HamstringShot
+    - CoverFire
+    - ShadowStep
+    - GangUp
+    - Eliminate
+    - Opportunity
+    - Translocation
+    - TimeWarp
+    - Purge
+    - FocusField
+    - Heal
+    - Equalize
+    - Purify
+    - BottomlessVial
+    - VenomBlade
+    - Haste
+    - Disrupt
+    - Executioner
+    - Bodyguard
+    - SteadyAim
+    - GrapplingHook
+    - CorpseExplosion
+    - Fireball
+  ability.Kind:
+    enum:
+    - basic
+    - active
+    - passive
+    type: string
+    x-enum-varnames:
+    - KindBasic
+    - KindActive
+    - KindPassive
+  ability.Tag:
+    enum:
+    - damage
+    - buff
+    - debuff
+    - heal
+    - control
+    type: string
+    x-enum-varnames:
+    - TagDamage
+    - TagBuff
+    - TagDebuff
+    - TagHeal
+    - TagControl
+  ability.TargetMode:
+    enum:
+    - self
+    - allies
+    - allies_and_self
+    - enemies
+    - enemies_and_self
+    - any
+    - any_and_self
+    - corpses
+    type: string
+    x-enum-varnames:
+    - TargetSelf
+    - TargetAllies
+    - TargetAlliesAndSelf
+    - TargetEnemies
+    - TargetEnemiesAndSelf
+    - TargetAny
+    - TargetAnyAndSelf
+    - TargetCorpses
+  ability.Type:
+    enum:
+    - 1
+    - 2
+    type: integer
+    x-enum-varnames:
+    - Skill
+    - Spell
+  ds.Ability:
+    properties:
+      attack_req:
+        $ref: '#/definitions/ability.AttackReq'
+      description:
         type: string
       id:
-        type: string
-      owner:
-        type: string
-      preview_file_id:
-        type: string
-      public_id:
-        type: string
-      published_at:
-        type: string
-      release_date:
-        type: string
-      status:
-        $ref: '#/definitions/ds.EntityStatus'
-      summary:
-        type: string
-      title:
-        type: string
-      topics:
-        items:
-          $ref: '#/definitions/ds.Topic'
-        type: array
-      updated_at:
-        type: string
-      visibility:
-        $ref: '#/definitions/ds.EntityVisibility'
-    type: object
-  ds.BookAuthor:
-    properties:
-      link:
-        type: string
+        $ref: '#/definitions/ability.ID'
+      kind:
+        $ref: '#/definitions/ability.Kind'
       name:
         type: string
     type: object
@@ -95,34 +295,20 @@ definitions:
     - EntityChangePending
     - EntityChangeCommitted
     - EntityChangeRejected
-  ds.EntityStatus:
-    enum:
-    - review
-    - approved
-    - rejected
-    type: string
-    x-enum-varnames:
-    - EntityStatusUnderReview
-    - EntityStatusApproved
-    - EntityStatusRejected
   ds.EntityType:
     enum:
-    - book
     - page
     type: string
     x-enum-varnames:
-    - EntityTypeBook
     - EntityTypePage
-  ds.EntityVisibility:
+  ds.FeedbackSource:
     enum:
-    - public
-    - private
-    - unlisted
+    - main_menu
+    - match
     type: string
     x-enum-varnames:
-    - EntityVisibilityPublic
-    - EntityVisibilityPrivate
-    - EntityVisibilityUnlisted
+    - FeedbackFromMainMenu
+    - FeedbackFromMatch
   ds.File:
     properties:
       created_at:
@@ -144,10 +330,178 @@ definitions:
     type: object
   ds.FilePurpose:
     enum:
-    - book-cover
+    - feedback-screenshot
+    - feedback-game-log
     type: string
     x-enum-varnames:
-    - FilePurposeBookCover
+    - FilePurposeFeedbackScreenshot
+    - FilePurposeFeedbackGameLog
+  ds.GameMatch:
+    properties:
+      end_reason:
+        $ref: '#/definitions/ds.MatchEndReason'
+      ended_at:
+        type: string
+      id:
+        description: ID is generated by the game server and doubles as the idempotency
+          key.
+        type: string
+      ranked:
+        type: boolean
+      results:
+        description: |-
+          Results holds one entry per participant.
+          Filled only by queries that load them.
+        items:
+          $ref: '#/definitions/ds.MatchResult'
+        type: array
+      rounds:
+        type: integer
+      started_at:
+        type: string
+    type: object
+  ds.Leaderboard:
+    properties:
+      me:
+        allOf:
+        - $ref: '#/definitions/ds.LeaderboardEntry'
+        description: |-
+          Me is the requesting user's entry, whether or not it is in Top.
+          Nil for guests and for users without a ranked win in the period.
+      top:
+        items:
+          $ref: '#/definitions/ds.LeaderboardEntry'
+        type: array
+    type: object
+  ds.LeaderboardEntry:
+    properties:
+      duration_seconds:
+        description: DurationSeconds is filled from StartedAt/EndedAt after the query.
+        type: integer
+      ended_at:
+        type: string
+      match_id:
+        type: string
+      rank:
+        description: |-
+          Rank is the 1-based place; places are unique, ties go to whoever
+          reached the score first.
+        type: integer
+      rounds:
+        type: integer
+      score:
+        type: integer
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
+  ds.MatchEndReason:
+    enum:
+    - normal
+    - surrender
+    - timeout
+    - abandon
+    type: string
+    x-enum-varnames:
+    - MatchEndReasonNormal
+    - MatchEndReasonSurrender
+    - MatchEndReasonTimeout
+    - MatchEndReasonAbandon
+  ds.MatchResult:
+    properties:
+      name:
+        description: Name is the display name at the time of the match.
+        type: string
+      party:
+        allOf:
+        - $ref: '#/definitions/party.MatchSnapshot'
+        description: |-
+          Party is the party the player fielded, nil for matches reported
+          before party snapshots existed.
+      player_type:
+        $ref: '#/definitions/ds.PlayerType'
+      score:
+        type: integer
+      user_id:
+        description: UserID is set only when PlayerType is PlayerTypeUser.
+        type: string
+      won:
+        type: boolean
+    type: object
+  ds.Party:
+    properties:
+      created_at:
+        type: string
+      description:
+        description: |-
+          Description is a short text about the party, up to
+          party.MaxDescriptionLen characters; may be empty.
+        type: string
+      id:
+        type: string
+      is_default:
+        type: boolean
+      name:
+        type: string
+      problems:
+        description: |-
+          Problems lists why the party is not ready for battle.
+          Filled by the service, empty when Valid.
+        items:
+          $ref: '#/definitions/party.Problem'
+        type: array
+      units:
+        description: Units is filled only by queries that load them.
+        items:
+          $ref: '#/definitions/ds.PartyUnit'
+        type: array
+      updated_at:
+        type: string
+      valid:
+        type: boolean
+    type: object
+  ds.PartyUnit:
+    properties:
+      abilities:
+        additionalProperties:
+          $ref: '#/definitions/ability.ID'
+        description: |-
+          Abilities maps an ability slot to the ability in it.
+          A missing slot is empty.
+        type: object
+      atk:
+        type: integer
+      attack_style:
+        $ref: '#/definitions/party.AttackStyle'
+      attack_type:
+        $ref: '#/definitions/party.AttackType'
+      description:
+        type: string
+      hp:
+        type: integer
+      id:
+        type: string
+      mp:
+        type: integer
+      name:
+        type: string
+      portrait:
+        type: string
+      slot:
+        description: Slot is the unit's place in the party, 1 to Size.
+        type: integer
+    type: object
+  ds.PlayerType:
+    enum:
+    - user
+    - guest
+    - bot
+    type: string
+    x-enum-varnames:
+    - PlayerTypeUser
+    - PlayerTypeGuest
+    - PlayerTypeBot
   ds.Topic:
     properties:
       created_at:
@@ -165,6 +519,51 @@ definitions:
       public_id:
         type: string
       updated_at:
+        type: string
+    type: object
+  ds.UserFeedback:
+    properties:
+      client_version:
+        type: string
+      created_at:
+        type: string
+      game_log_id:
+        description: |-
+          GameLogID is the file with the match's game log as JSON, when the
+          player sent it from a match; nil otherwise.
+        type: string
+      id:
+        type: string
+      mail_error:
+        description: MailError is why mailing it failed; empty unless it did.
+        type: string
+      mailed_at:
+        description: MailedAt is when the feedback was mailed to the team; nil until
+          it was.
+        type: string
+      match_id:
+        description: MatchID is the game server's arena ID when sent from a match.
+        type: string
+      os:
+        type: string
+      resolved:
+        description: Resolved is true once the team has dealt with the feedback.
+        type: boolean
+      screenshot_id:
+        description: |-
+          ScreenshotID is the file with a PNG of the game, when the player sent
+          it from a match; nil otherwise.
+        type: string
+      source:
+        $ref: '#/definitions/ds.FeedbackSource'
+      text:
+        type: string
+      user_id:
+        description: UserID is nil for a guest.
+        type: string
+      username:
+        description: Username is who sent it, when read with its sender; empty for
+          a guest.
         type: string
     type: object
   file.Type:
@@ -191,6 +590,76 @@ definitions:
         additionalProperties:
           type: string
         type: object
+    type: object
+  party.AttackStyle:
+    enum:
+    - physical
+    - magic
+    type: string
+    x-enum-varnames:
+    - Physical
+    - Magic
+  party.AttackType:
+    enum:
+    - melee
+    - ranged
+    type: string
+    x-enum-varnames:
+    - Melee
+    - Ranged
+  party.MatchSnapshot:
+    properties:
+      statuses:
+        additionalProperties:
+          $ref: '#/definitions/status.Status'
+        description: Statuses defines every status the units' abilities apply.
+        type: object
+      units:
+        items:
+          $ref: '#/definitions/party.MatchUnit'
+        type: array
+    type: object
+  party.MatchUnit:
+    properties:
+      abilities:
+        description: Abilities are the basic attack first, then the rest in slot order.
+        items:
+          $ref: '#/definitions/ability.Ability'
+        type: array
+      atk:
+        type: integer
+      attack_style:
+        $ref: '#/definitions/party.AttackStyle'
+      attack_type:
+        $ref: '#/definitions/party.AttackType'
+      description:
+        type: string
+      hp:
+        type: integer
+      mp:
+        type: integer
+      name:
+        type: string
+      portrait:
+        type: string
+      slot:
+        type: integer
+      survived:
+        description: Survived is false for a unit that died; a unit never placed survived.
+        type: boolean
+    type: object
+  party.Problem:
+    properties:
+      field:
+        description: |-
+          Field names the unit field at fault, such as "hp" or
+          "abilities.passive". Empty for a problem of the whole party or unit.
+        type: string
+      message:
+        type: string
+      slot:
+        description: Slot is the unit's slot, or 0 for a problem of the whole party.
+        type: integer
     type: object
   prop.Type:
     enum:
@@ -229,28 +698,41 @@ definitions:
       code:
         type: string
     type: object
-  request.CreateBook:
+  request.CreateGameMatch:
     properties:
-      authors:
+      end_reason:
+        allOf:
+        - $ref: '#/definitions/ds.MatchEndReason'
+        enum:
+        - normal
+        - surrender
+        - timeout
+        - abandon
+      ended_at:
+        type: string
+      game_server_version:
+        type: string
+      id:
+        description: ID is generated by the game server. Re-sending a report with
+          the same ID is a no-op.
+        type: string
+      players:
         items:
-          $ref: '#/definitions/ds.BookAuthor'
+          $ref: '#/definitions/request.MatchPlayer'
         type: array
-      cover_file_id:
+      ranked:
+        type: boolean
+      rounds:
+        type: integer
+      started_at:
         type: string
-      description:
+    type: object
+  request.CreateGameTicket:
+    properties:
+      party_id:
+        description: PartyID is the user's party to play. Empty means the default
+          party.
         type: string
-      homepage:
-        type: string
-      release_date:
-        type: string
-      summary:
-        type: string
-      title:
-        type: string
-      topics:
-        items:
-          type: string
-        type: array
     type: object
   request.DeleteUser:
     properties:
@@ -261,6 +743,34 @@ definitions:
     properties:
       email:
         type: string
+    type: object
+  request.MatchPlayer:
+    properties:
+      client_version:
+        type: string
+      name:
+        type: string
+      party:
+        allOf:
+        - $ref: '#/definitions/party.MatchSnapshot'
+        description: Party is the party the player fielded, as it entered the match.
+      player_id:
+        description: PlayerID is the game server's ID for this player's connection.
+        type: string
+      player_type:
+        allOf:
+        - $ref: '#/definitions/ds.PlayerType'
+        enum:
+        - user
+        - guest
+        - bot
+      score:
+        type: integer
+      user_id:
+        description: UserID must be set for player_type "user" and empty otherwise.
+        type: string
+      won:
+        type: boolean
     type: object
   request.PasswordReset:
     properties:
@@ -274,33 +784,44 @@ definitions:
       email:
         type: string
     type: object
-  request.RejectBook:
+  request.RejectChangeRequest:
     properties:
       note:
         type: string
     type: object
-  request.UpdateBook:
+  request.SaveUnit:
     properties:
-      authors:
-        items:
-          $ref: '#/definitions/ds.BookAuthor'
-        type: array
-      cover_file_id:
-        type: string
+      abilities:
+        additionalProperties:
+          $ref: '#/definitions/ability.ID'
+        description: |-
+          Abilities maps a slot (active_1, active_2, active_3, passive) to an
+          ability ID. Leave a slot out to keep it empty.
+        type: object
+      atk:
+        type: integer
+      attack_style:
+        allOf:
+        - $ref: '#/definitions/party.AttackStyle'
+        enum:
+        - physical
+        - magic
+      attack_type:
+        allOf:
+        - $ref: '#/definitions/party.AttackType'
+        enum:
+        - melee
+        - ranged
       description:
         type: string
-      homepage:
+      hp:
+        type: integer
+      mp:
+        type: integer
+      name:
         type: string
-      release_date:
+      portrait:
         type: string
-      summary:
-        type: string
-      title:
-        type: string
-      topics:
-        items:
-          type: string
-        type: array
     type: object
   request.UpdatePage:
     properties:
@@ -310,6 +831,19 @@ definitions:
         type: string
       title:
         type: string
+    type: object
+  request.UpdateParty:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  request.UpdateUserFeedback:
+    properties:
+      resolved:
+        description: Resolved marks the feedback dealt with, or not. Required.
+        type: boolean
     type: object
   request.UserSignIn:
     properties:
@@ -327,12 +861,25 @@ definitions:
       username:
         type: string
     type: object
+  response.Abilities:
+    properties:
+      abilities:
+        items:
+          $ref: '#/definitions/ds.Ability'
+        type: array
+    type: object
   response.ChangeRequestDiff:
     properties:
       diff:
         items:
           $ref: '#/definitions/service.ChangeDiff'
         type: array
+    type: object
+  response.CreateGameMatch:
+    properties:
+      created:
+        description: Created is false when a match with this ID was already stored.
+        type: boolean
     type: object
   response.EventLog:
     properties:
@@ -348,15 +895,6 @@ definitions:
   response.EventLogChanges:
     properties:
       changes: {}
-    type: object
-  response.FilterBooks:
-    properties:
-      count:
-        type: integer
-      data:
-        items:
-          $ref: '#/definitions/ds.Book'
-        type: array
     type: object
   response.FilterChangeRequests:
     properties:
@@ -385,10 +923,66 @@ definitions:
           $ref: '#/definitions/ds.Topic'
         type: array
     type: object
+  response.FilterUserFeedback:
+    properties:
+      count:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/ds.UserFeedback'
+        type: array
+    type: object
+  response.FilterUserMatches:
+    properties:
+      count:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.UserMatch'
+        type: array
+    type: object
+  response.GameTicket:
+    properties:
+      expires_at:
+        type: string
+      ticket:
+        type: string
+    type: object
   response.Status:
     properties:
       success:
         type: boolean
+    type: object
+  response.UserMatch:
+    properties:
+      duration_seconds:
+        type: integer
+      end_reason:
+        $ref: '#/definitions/ds.MatchEndReason'
+      ended_at:
+        type: string
+      match_id:
+        type: string
+      ranked:
+        type: boolean
+      rounds:
+        type: integer
+      score:
+        type: integer
+      started_at:
+        type: string
+      won:
+        type: boolean
+    type: object
+  response.UserParties:
+    properties:
+      limit:
+        description: Limit is how many parties the user can have.
+        type: integer
+      parties:
+        items:
+          $ref: '#/definitions/ds.Party'
+        type: array
     type: object
   response.UserSignIn:
     properties:
@@ -422,386 +1016,84 @@ definitions:
       revision_date:
         type: string
     type: object
-  service.SearchBookType:
+  status.Alignment:
     enum:
-    - book
-    - author
-    - topic
+    - positive
+    - negative
+    - neutral
     type: string
     x-enum-varnames:
-    - SearchBookTypeBook
-    - SearchBookTypeAuthor
-    - SearchBookTypeTopic
-  service.SearchBooksResult:
+    - Positive
+    - Negative
+    - Neutral
+  status.Status:
     properties:
+      alignment:
+        $ref: '#/definitions/status.Alignment'
+      description:
+        type: string
+      duration:
+        description: Duration -1 - permanent
+        type: integer
+      initial_value:
+        type: integer
       name:
         type: string
       type:
-        $ref: '#/definitions/service.SearchBookType'
-      url:
-        type: string
+        $ref: '#/definitions/status.Type'
     type: object
+  status.Type:
+    enum:
+    - provoked
+    - provoking
+    - stunned
+    - rallied
+    - marked
+    - hamstrung
+    - sharpened
+    - debuff_ward
+    - temporal_anchor
+    - frenzied
+    - impatience
+    - poisoned
+    - hasted
+    - disrupted
+    type: string
+    x-enum-varnames:
+    - Provoked
+    - Provoking
+    - Stunned
+    - Rallied
+    - Marked
+    - Hamstrung
+    - Sharpened
+    - DebuffWard
+    - TemporalAnchor
+    - Frenzied
+    - Impatience
+    - Poisoned
+    - Hasted
+    - Disrupted
 info:
   contact: {}
 paths:
-  /books/:
+  /abilities/:
     get:
-      consumes:
-      - application/json
-      operationId: FilterBooks
-      parameters:
-      - in: query
-        name: author
-        type: string
-      - in: query
-        name: page
-        type: integer
-      - in: query
-        name: per_page
-        type: integer
-      - collectionFormat: csv
-        in: query
-        items:
-          enum:
-          - review
-          - approved
-          - rejected
-          type: string
-        name: s
-        type: array
-      - in: query
-        name: search
-        type: string
-      - collectionFormat: csv
-        in: query
-        items:
-          type: string
-        name: topics
-        type: array
-      - collectionFormat: csv
-        in: query
-        items:
-          enum:
-          - public
-          - private
-          - unlisted
-          type: string
-        name: v
-        type: array
+      operationId: ListAbilities
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/response.FilterBooks'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "422":
-          description: Unprocessable Entity
-          schema:
-            $ref: '#/definitions/handler.Error'
+            $ref: '#/definitions/response.Abilities'
         "500":
           description: Internal Server Error
           schema:
             $ref: '#/definitions/handler.Error'
-      security:
-      - ApiKeyAuth: []
-      summary: Filter books
+      summary: Get the ability catalog
       tags:
-      - books
-    post:
-      consumes:
-      - application/json
-      operationId: CreateBook
-      parameters:
-      - description: Request body
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/request.CreateBook'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/ds.Book'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/handler.Error'
-      security:
-      - ApiKeyAuth: []
-      summary: Create a new book
-      tags:
-      - books
-  /books/{id}/:
-    delete:
-      consumes:
-      - application/json
-      operationId: DeleteBook
-      parameters:
-      - description: Book ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/response.Status'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "422":
-          description: Unprocessable Entity
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/handler.Error'
-      security:
-      - ApiKeyAuth: []
-      summary: Delete book
-      tags:
-      - books
-    get:
-      consumes:
-      - application/json
-      operationId: GetBook
-      parameters:
-      - description: Book ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/ds.Book'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/handler.Error'
-      security:
-      - ApiKeyAuth: []
-      summary: Get book
-      tags:
-      - books
-    put:
-      consumes:
-      - application/json
-      operationId: UpdateBook
-      parameters:
-      - description: Book ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Request body
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/request.UpdateBook'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/ds.EntityChangeRequest'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "422":
-          description: Unprocessable Entity
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/handler.Error'
-      security:
-      - ApiKeyAuth: []
-      summary: Update book
-      tags:
-      - books
-  /books/{id}/approve/:
-    put:
-      consumes:
-      - application/json
-      operationId: ApproveNewBook
-      parameters:
-      - description: Book ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/response.Status'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/handler.Error'
-      security:
-      - ApiKeyAuth: []
-      summary: Approve new book
-      tags:
-      - books
-  /books/{id}/edit/:
-    get:
-      consumes:
-      - application/json
-      operationId: GetBookEditState
-      parameters:
-      - description: Book ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/service.EntityChange'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/handler.Error'
-      security:
-      - ApiKeyAuth: []
-      summary: Get book for editing
-      tags:
-      - books
-  /books/{id}/reject/:
-    put:
-      consumes:
-      - application/json
-      operationId: RejectNewBook
-      parameters:
-      - description: Book ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Request body
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/request.RejectBook'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/response.Status'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/handler.Error'
-      security:
-      - ApiKeyAuth: []
-      summary: Reject new book
-      tags:
-      - books
-  /books/search/:
-    get:
-      operationId: SearchBooks
-      parameters:
-      - description: Search query
-        in: query
-        name: search
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              items:
-                $ref: '#/definitions/service.SearchBooksResult'
-              type: array
-            type: array
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "422":
-          description: Unprocessable Entity
-          schema:
-            $ref: '#/definitions/handler.Error'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/handler.Error'
-      summary: Search books
-      tags:
-      - books
+      - parties
   /change-requests/:
     get:
       consumes:
@@ -894,7 +1186,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/request.RejectBook'
+          $ref: '#/definitions/request.RejectChangeRequest'
       - description: Change request ID
         in: path
         name: id
@@ -959,6 +1251,169 @@ paths:
       summary: Get changes in an event log
       tags:
       - event-logs
+  /feedback/:
+    get:
+      operationId: FilterUserFeedback
+      parameters:
+      - in: query
+        name: page
+        type: integer
+      - in: query
+        name: per_page
+        type: integer
+      - description: |-
+          Resolved keeps only resolved feedback if true, only unresolved if
+          false; all if not set.
+        in: query
+        name: resolved
+        type: boolean
+      - description: Search keeps only feedback whose text contains it, case ignored.
+        in: query
+        name: search
+        type: string
+      - description: Source keeps only feedback sent from there; empty keeps all.
+        enum:
+        - main_menu
+        - match
+        in: query
+        name: source
+        type: string
+        x-enum-varnames:
+        - FeedbackFromMainMenu
+        - FeedbackFromMatch
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.FilterUserFeedback'
+        "401":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: List feedback
+      tags:
+      - feedback
+    post:
+      consumes:
+      - multipart/form-data
+      operationId: CreateUserFeedback
+      parameters:
+      - description: Feedback text
+        in: formData
+        name: text
+        required: true
+        type: string
+      - description: Where it is sent from
+        enum:
+        - main_menu
+        - match
+        in: formData
+        name: source
+        required: true
+        type: string
+      - description: Game server's arena ID, for source match
+        in: formData
+        name: match_id
+        type: string
+      - description: Client's build
+        in: formData
+        name: client_version
+        type: string
+      - description: Operating system the client runs on
+        in: formData
+        name: os
+        type: string
+      - description: Game log, a JSON array, gzipped or not, for source match
+        in: formData
+        name: game_log
+        type: file
+      - description: PNG of the game, for source match
+        in: formData
+        name: screenshot
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/ds.UserFeedback'
+        "400":
+          description: Malformed or too large request
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "429":
+          description: Too much feedback sent recently
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      summary: Send feedback
+      tags:
+      - feedback
+  /feedback/{id}/:
+    patch:
+      consumes:
+      - application/json
+      operationId: UpdateUserFeedback
+      parameters:
+      - description: Feedback ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateUserFeedback'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Status'
+        "401":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Mark feedback resolved or not
+      tags:
+      - feedback
   /files/:
     post:
       consumes:
@@ -1060,6 +1515,152 @@ paths:
       summary: Get file metadata
       tags:
       - files
+  /game-ticket/:
+    post:
+      consumes:
+      - application/json
+      operationId: CreateGameTicket
+      parameters:
+      - description: Party to play
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/request.CreateGameTicket'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.GameTicket'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "404":
+          description: The party does not exist or is not the user's
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "422":
+          description: The party is not ready for battle
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Get a ticket for connecting to the game server
+      tags:
+      - game-server
+  /gs/matches/:
+    post:
+      consumes:
+      - application/json
+      operationId: CreateGameMatch
+      parameters:
+      - description: Match report
+        in: body
+        name: report
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateGameMatch'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.CreateGameMatch'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - GameServerAuth: []
+      summary: Report a finished match (game server only)
+      tags:
+      - game-server
+  /leaderboard/{type}/:
+    get:
+      operationId: Leaderboard
+      parameters:
+      - description: Period
+        enum:
+        - today
+        - week
+        - month
+        - year
+        in: path
+        name: type
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ds.Leaderboard'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      summary: Get leaderboard
+      tags:
+      - matches
+  /matches/{id}/:
+    get:
+      operationId: GetGameMatch
+      parameters:
+      - description: Match ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ds.GameMatch'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      summary: Get a ranked match
+      tags:
+      - matches
   /pages/{id}/:
     put:
       consumes:
@@ -1135,7 +1736,297 @@ paths:
       - ApiKeyAuth: []
       summary: Get page for editing
       tags:
-      - books
+      - pages
+  /parties/:
+    get:
+      operationId: ListUserParties
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.UserParties'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Get my parties
+      tags:
+      - parties
+    post:
+      operationId: CreateParty
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/ds.Party'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "409":
+          description: The user already has the maximum number of parties
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Create a party
+      tags:
+      - parties
+  /parties/{id}/:
+    delete:
+      operationId: DeleteParty
+      parameters:
+      - description: Party ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Status'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete my party
+      tags:
+      - parties
+    get:
+      operationId: GetUserParty
+      parameters:
+      - description: Party ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ds.Party'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Get my party
+      tags:
+      - parties
+    patch:
+      consumes:
+      - application/json
+      operationId: UpdateParty
+      parameters:
+      - description: Party ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Fields to change
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateParty'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ds.Party'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Update my party
+      tags:
+      - parties
+  /parties/{id}/units/{slot}/:
+    delete:
+      operationId: ClearUnit
+      parameters:
+      - description: Party ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Unit slot, 1 to 6
+        in: path
+        name: slot
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ds.Party'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Clear a unit slot of my party
+      tags:
+      - parties
+    put:
+      consumes:
+      - application/json
+      operationId: SaveUnit
+      parameters:
+      - description: Party ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Unit slot, 1 to 6
+        in: path
+        name: slot
+        required: true
+        type: integer
+      - description: Unit
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.SaveUnit'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ds.Party'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Save a unit of my party
+      tags:
+      - parties
+  /parties/default/:
+    get:
+      operationId: GetDefaultParty
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ds.Party'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      summary: Get the default party
+      tags:
+      - parties
   /topics/:
     get:
       consumes:
@@ -1149,13 +2040,11 @@ paths:
         name: per_page
         type: integer
       - enum:
-        - book
         - page
         in: query
         name: type
         type: string
         x-enum-varnames:
-        - EntityTypeBook
         - EntityTypePage
       produces:
       - application/json
@@ -1217,6 +2106,43 @@ paths:
       summary: Delete user account
       tags:
       - users
+  /users/{id}/matches/:
+    get:
+      operationId: FilterUserMatches
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - in: query
+        name: page
+        type: integer
+      - in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.FilterUserMatches'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      summary: Get user's match history
+      tags:
+      - matches
   /users/confirm-email/:
     post:
       consumes:

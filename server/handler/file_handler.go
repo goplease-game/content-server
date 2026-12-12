@@ -51,6 +51,14 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Only some files users upload themselves; the rest the server stores
+	// with what they belong to, such as feedback.
+	purpose := ds.FilePurpose(r.FormValue("purpose"))
+	if !purpose.Uploadable() {
+		Abort(w, r, app.InputError{"purpose": "invalid purpose"})
+		return
+	}
+
 	src, header, err := r.FormFile("file")
 	if err != nil {
 		Abort(w, r, app.ErrBadRequest("Invalid file"))
@@ -66,7 +74,7 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 	f, err := h.service.UploadFile(ctx, service.UploadFileArgs{
 		Name:    header.Filename,
 		OwnerID: user.ID,
-		Purpose: ds.FilePurpose(r.FormValue("purpose")),
+		Purpose: purpose,
 		Temp:    true,
 		File:    src,
 	})

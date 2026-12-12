@@ -31,7 +31,20 @@ func Dashboard(d Data) templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"stylesheet\" href=\"/assets/output.css\"><script src=\"https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js\" defer></script><title>Dashboard | go, please</title></head><body class=\"bg-gray-100 font-sans w-full\" x-data=\"dashboardApp()\" x-init=\"init()\"><div class=\"drawer lg:drawer-open\"><input id=\"my-drawer-4\" type=\"checkbox\" class=\"drawer-toggle\"><div class=\"drawer-content\"><nav class=\"navbar w-full bg-gray-600 text-neutral-content\"><label for=\"my-drawer-4\" aria-label=\"open sidebar\" class=\"btn btn-square btn-ghost\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2\" fill=\"none\" stroke=\"currentColor\" class=\"my-1.5 inline-block size-4\"><path d=\"M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\"></path> <path d=\"M9 4v16\"></path> <path d=\"M14 10l2 2l-2 2\"></path></svg></label><div class=\"px-4\" x-text=\"currentTitle\"></div><!-- Loading indicator --><div class=\"ml-auto mr-4\" x-show=\"loadingTemplate\" x-cloak><span class=\"loading loading-spinner loading-sm\"></span></div></nav><div class=\"p-4\"><!-- Loading state for templates --><div x-show=\"loadingTemplate\" class=\"flex justify-center py-8\" x-cloak><span class=\"loading loading-spinner loading-lg\"></span></div><!-- Error state --><div x-show=\"templateError\" class=\"alert alert-error\" x-cloak><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"stroke-current shrink-0 h-6 w-6\" fill=\"none\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z\"></path></svg> <span x-text=\"templateError\"></span></div><!-- Dynamic content container --><div id=\"dashboard-content\" x-show=\"!loadingTemplate && !templateError\" x-html=\"templateContent\" x-cloak></div></div></div><div class=\"drawer-side is-drawer-close:overflow-visible max-w-75\"><label for=\"my-drawer-4\" aria-label=\"close sidebar\" class=\"drawer-overlay\"></label><div class=\"flex min-h-full flex-col items-start bg-gray-600 text-neutral-content\"><div class=\"p-5\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"stylesheet\" href=\"/assets/output.css\"><script src=\"https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js\" defer></script><title>Dashboard | go, please</title></head><body class=\"bg-gray-100 font-sans w-full\" x-data=\"dashboardApp()\" x-init=\"init()\"><div class=\"drawer lg:drawer-open\"><input id=\"my-drawer-4\" type=\"checkbox\" class=\"drawer-toggle\" x-ref=\"drawerToggle\"><div class=\"drawer-content\"><nav class=\"navbar w-full bg-gray-600 text-neutral-content\"><button type=\"button\" aria-label=\"Toggle sidebar\" class=\"btn btn-square btn-ghost\" @click=\"toggleSidebar()\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2\" fill=\"none\" stroke=\"currentColor\" class=\"my-1.5 inline-block size-4\"><path d=\"M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\"></path> <path d=\"M9 4v16\"></path> <path d=\"M14 10l2 2l-2 2\"></path></svg></button><div class=\"px-4\" x-text=\"currentTitle\"></div><!-- Loading indicator --><div class=\"ml-auto mr-4\" x-show=\"loadingTemplate\" x-cloak><span class=\"loading loading-spinner loading-sm\"></span></div></nav><div class=\"p-4\"><!-- Loading state for templates --><div x-show=\"loadingTemplate\" class=\"flex justify-center py-8\" x-cloak><span class=\"loading loading-spinner loading-lg\"></span></div><!-- Error state --><div x-show=\"templateError\" class=\"alert alert-error\" x-cloak><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"stroke-current shrink-0 h-6 w-6\" fill=\"none\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z\"></path></svg> <span x-text=\"templateError\"></span></div><!-- Dynamic content container --><div id=\"dashboard-content\" x-show=\"!loadingTemplate && !templateError\" x-ref=\"content\" x-cloak></div></div></div><div class=\"drawer-side is-drawer-close:overflow-visible max-w-75\"><label for=\"my-drawer-4\" aria-label=\"close sidebar\" class=\"drawer-overlay\"></label><!-- On desktop collapsing shrinks this column to zero, so the page slides along with it;\n             the inner block keeps its width so nothing wraps while it shrinks. --><div class=\"min-h-full w-40 overflow-hidden bg-gray-600 text-neutral-content dashboard-sidebar\" :class=\"{'lg:w-0': sidebarCollapsed, 'dashboard-sidebar-animate': sidebarAnimate}\"><div class=\"flex min-h-full w-40 flex-col items-start\"><div class=\"w-full truncate p-5\" title=\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var2 string
+		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(d.User.Username)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/layout/dashboard.templ`, Line: 63, Col: 68}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -39,16 +52,16 @@ func Dashboard(d Data) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		var templ_7745c5c3_Var2 string
-		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(d.User.Username)
+		var templ_7745c5c3_Var3 string
+		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(d.User.Username)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/layout/dashboard.templ`, Line: 61, Col: 33}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/layout/dashboard.templ`, Line: 65, Col: 33}
 		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</div><ul class=\"menu w-full\"><hr class=\"my-1 border-neutral-content/30\"><li><a @click.prevent=\"navigate('home')\" href=\"#home\" :class=\"{'dashboard-menu-active': currentRoute === 'home'}\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</div><ul class=\"menu w-full\"><hr class=\"my-1 border-neutral-content/30\"><li><a @click.prevent=\"navigate('home')\" href=\"#home\" :class=\"{'dashboard-menu-active': currentRoute === 'home'}\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -56,23 +69,23 @@ func Dashboard(d Data) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "Dashboard</a></li><li><a @click.prevent=\"navigate('new-books')\" href=\"#new-books\" :class=\"{'dashboard-menu-active': currentRoute === 'new-books'}\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "Dashboard</a></li><li><a @click.prevent=\"navigate('change-requests')\" href=\"#change-requests\" :class=\"{'dashboard-menu-active': currentRoute === 'change-requests'}\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = icon.BookPlus().Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = icon.FileCheck().Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "New books</a></li><li><a @click.prevent=\"navigate('change-requests')\" href=\"#change-requests\" :class=\"{'dashboard-menu-active': currentRoute === 'change-requests'}\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "Edits</a></li><li><a @click.prevent=\"navigate('feedback')\" href=\"#feedback\" :class=\"{'dashboard-menu-active': currentRoute === 'feedback'}\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = icon.BookCheck().Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = icon.MessageText().Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "Edits</a></li><hr class=\"my-1 border-neutral-content/30\"><li><a href=\"/\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "Feedback</a></li><hr class=\"my-1 border-neutral-content/30\"><li><a href=\"/\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -80,7 +93,7 @@ func Dashboard(d Data) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "Home</a></li><li><a href=\"/users/sign-out/\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "Home</a></li><li><a href=\"/users/sign-out/\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -88,7 +101,7 @@ func Dashboard(d Data) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "Sign out</a></li></ul></div></div></div><script src=\"/assets/dashboard/dashboard.js\"></script><style>\r\n    [x-cloak] { display: none !important; }\r\n</style></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "Sign out</a></li></ul></div></div></div></div><script src=\"/assets/dashboard/dashboard.js\"></script><style>\n    [x-cloak] { display: none !important; }\n</style></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

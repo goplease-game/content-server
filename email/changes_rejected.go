@@ -13,7 +13,7 @@ type ChangesRejected struct {
 	ViewURL     string
 }
 
-// Subject returns the email subject for a book approval notification.
+// Subject returns the email subject for a changes rejection notification.
 func (ChangesRejected) Subject() string {
 	return "Your changes were not approved"
 }

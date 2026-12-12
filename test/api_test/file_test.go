@@ -6,9 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/goplease-game/content-server/app"
 	"github.com/goplease-game/content-server/app/ds"
-	"github.com/goplease-game/content-server/file"
 	"github.com/goplease-game/content-server/server/handler"
 	"github.com/goplease-game/content-server/server/response"
 	"github.com/goplease-game/content-server/test"
@@ -16,43 +14,29 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// TestUploadFile is a minimal effort to create valid file.
-func TestUploadFile(t *testing.T) {
+// No purpose is uploadable through the files API for now: the files sent
+// with feedback are stored with it. "book-cover" is the purpose it took
+// before books were removed.
+func TestUploadFileRefusesPurposes(t *testing.T) {
 	user := login(t)
 
 	imageBytes, err := random.ImagePNG()
 	test.CheckErr(t, err)
 
-	req := fileForm{
-		purpose:  ds.FilePurposeBookCover,
-		filename: "cover.jpg",
-		file:     bytes.NewReader(imageBytes),
+	for _, purpose := range []ds.FilePurpose{
+		"", "book-cover", ds.FilePurposeFeedbackScreenshot, ds.FilePurposeFeedbackGameLog,
+	} {
+		t.Run(string(purpose), func(t *testing.T) {
+			UploadFile(t, fileForm{
+				purpose:      purpose,
+				filename:     "image.png",
+				file:         bytes.NewReader(imageBytes),
+				assertStatus: http.StatusUnprocessableEntity,
+			})
+		})
 	}
 
-	resp := UploadFile(t, req)
-
-	assert.Positive(t, resp.Size)
-	assert.Equal(t, "image/png", resp.MimeType)
-
-	test.AssertInDB(t, tt.DB, "files", test.Data{
-		"id":        resp.ID,
-		"owner_id":  user.ID,
-		"purpose":   req.purpose,
-		"size":      resp.Size,
-		"type":      file.TypeImage,
-		"mime_type": resp.MimeType,
-		"temp":      true,
-	})
-
-	t.Run("upload file with large dimensions", func(t *testing.T) {
-		conf := app.Config().Files
-		imageBytes, err = random.ImagePNG(conf.ImageMaxWidth+1, conf.ImageMaxHeight+1)
-		test.CheckErr(t, err)
-
-		req.file = bytes.NewReader(imageBytes)
-		req.assertStatus = http.StatusUnprocessableEntity
-		resp = UploadFile(t, req)
-	})
+	test.AssertNotInDB(t, tt.DB, "files", test.Data{"owner_id": user.ID})
 }
 
 func TestGetFileMetadata(t *testing.T) {
@@ -72,18 +56,9 @@ func TestGetFileMetadata(t *testing.T) {
 }
 
 func TestDeleteFile(t *testing.T) {
-	_ = login(t)
+	user := login(t)
 
-	imageBytes, err := random.ImagePNG()
-	test.CheckErr(t, err)
-
-	fileUploadForm := fileForm{
-		purpose:  ds.FilePurposeBookCover,
-		filename: "cover.jpg",
-		file:     bytes.NewReader(imageBytes),
-	}
-
-	f := UploadFile(t, fileUploadForm)
+	f := create(t, ds.File{OwnerID: user.ID})
 	var resp response.Status
 	path := fmt.Sprintf("/files/%s/", f.ID)
 	DELETE(t, path, &resp)

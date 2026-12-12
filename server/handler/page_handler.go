@@ -15,7 +15,7 @@ import (
 
 // RenderPageOrNotFound ...
 func (h *Handler) RenderPageOrNotFound(w http.ResponseWriter, r *http.Request) {
-	ctx, span := h.tracer.Start(r.Context(), "GetBookView")
+	ctx, span := h.tracer.Start(r.Context(), "RenderPageOrNotFound")
 	defer span.End()
 
 	id := strings.TrimPrefix(r.RequestURI, "/")
@@ -108,7 +108,7 @@ func (h *Handler) UpdatePage(w http.ResponseWriter, r *http.Request) {
 //
 //	@ID			GetPageEditState
 //	@Summary	Get page for editing
-//	@Tags		books
+//	@Tags		pages
 //	@Accept		json
 //	@Produce	json
 //	@Param		id	path		string	true	"Page ID"

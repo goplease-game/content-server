@@ -181,14 +181,6 @@ func (s *Service) CreateFile(ctx context.Context, f *ds.File) error {
 func handleFilePurpose(f *ds.File) error {
 	var subDir string
 	switch f.Purpose {
-	case ds.FilePurposeBookCover:
-		if f.Type != file.TypeImage {
-			return app.InputError{"purpose": "invalid file type for book cover"}
-		}
-		if !file.IsResizableImage(f.Path) {
-			return app.InputError{"purpose": fmt.Sprintf("invalid file type for book cover, only %v types is accepted", file.ResizableImages)}
-		}
-		subDir = "book-covers"
 	case ds.FilePurposeFeedbackScreenshot:
 		if f.Type != file.TypeImage {
 			return app.InputError{"purpose": "invalid file type for feedback screenshot"}

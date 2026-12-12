@@ -1,10 +1,10 @@
 // Component registry
 window.dashboardComponents = {
     'home': null,
-    'new-books': null,
-    'book-edits': null,
     'page-edits': null,
-    'log': null
+    'log': null,
+    'change-requests': null,
+    'feedback': null
 };
 
 window.formatDate = function (dateString) {
@@ -28,8 +28,26 @@ function dashboardApp() {
         templateContent: '',
         templateCache: {},
         componentCache: {},
+        // Desktop only: the sidebar is pinned open there unless collapsed.
+        sidebarCollapsed: localStorage.getItem('dashboard.sidebarCollapsed') === '1',
+        // Width animation is off until the first paint, so a saved collapsed state doesn't animate in.
+        sidebarAnimate: false,
+
+        // On wide screens the drawer is pinned (lg:drawer-open) and its checkbox
+        // does nothing, so the button collapses it; on narrow ones it opens the overlay.
+        toggleSidebar() {
+            if (window.matchMedia('(min-width: 64rem)').matches) {
+                this.sidebarCollapsed = !this.sidebarCollapsed;
+                localStorage.setItem('dashboard.sidebarCollapsed', this.sidebarCollapsed ? '1' : '0');
+                this.$refs.drawerToggle.checked = false;
+            } else {
+                this.$refs.drawerToggle.checked = !this.$refs.drawerToggle.checked;
+            }
+        },
 
         async init() {
+            requestAnimationFrame(() => requestAnimationFrame(() => { this.sidebarAnimate = true; }));
+
             // Handle browser back/forward buttons
             window.addEventListener('popstate', (e) => {
                 if (e.state && e.state.route) {
@@ -65,7 +83,7 @@ function dashboardApp() {
         async loadTemplate() {
             // Check cache first
             if (this.templateCache[this.currentRoute]) {
-                this.templateContent = this.templateCache[this.currentRoute];
+                this.setContent(this.templateCache[this.currentRoute]);
                 return;
             }
 
@@ -88,7 +106,7 @@ function dashboardApp() {
                 // Cache the template and component
                 this.templateCache[this.currentRoute] = html;
                 this.componentCache[this.currentRoute] = window.dashboardComponents[this.currentRoute];
-                this.templateContent = html;
+                this.setContent(html);
 
             } catch (error) {
                 console.error('Error loading template:', error);
@@ -96,6 +114,16 @@ function dashboardApp() {
             } finally {
                 this.loadingTemplate = false;
             }
+        },
+
+        // setContent shows the page's html. It is set on the element, not
+        // bound with x-html: x-html would start the page's components inside
+        // its own effect, so a change to their state, such as typing into an
+        // x-model field, would render the whole page again and reset it.
+        // Alpine starts the new elements itself, and stops the old ones.
+        setContent(html) {
+            this.templateContent = html;
+            this.$refs.content.innerHTML = html;
         },
 
         async loadComponentScript(route) {
@@ -129,8 +157,8 @@ function dashboardApp() {
         getTitleForRoute(route) {
             const titles = {
                 'home': 'Dashboard',
-                'new-books': 'New Books',
                 'change-requests': 'Change requests',
+                'feedback': 'Feedback',
             };
             return titles[route] || 'Dashboard';
         }

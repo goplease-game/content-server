@@ -22,3 +22,22 @@ type CreateUserFeedback struct {
 	// for source "match".
 	Screenshot []byte `form:"screenshot"`
 }
+
+// FilterUserFeedback is the query of the admin's feedback list.
+type FilterUserFeedback struct {
+	Page    int `json:"page" url:"page,omitempty"`
+	PerPage int `json:"per_page" url:"per_page,omitempty"`
+	// Source keeps only feedback sent from there; empty keeps all.
+	Source ds.FeedbackSource `json:"source" url:"source,omitempty" enums:"main_menu,match"`
+	// Search keeps only feedback whose text contains it, case ignored.
+	Search string `json:"search" url:"search,omitempty"`
+	// Resolved keeps only resolved feedback if true, only unresolved if
+	// false; all if not set.
+	Resolved *bool `json:"resolved" url:"resolved,omitempty"`
+}
+
+// UpdateUserFeedback is what an admin changes in feedback.
+type UpdateUserFeedback struct {
+	// Resolved marks the feedback dealt with, or not. Required.
+	Resolved *bool `json:"resolved"`
+}

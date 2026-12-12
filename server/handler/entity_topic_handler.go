@@ -7,7 +7,7 @@ import (
 	"github.com/goplease-game/content-server/server/response"
 )
 
-// FilterTopics handles the API request for creating a new book.
+// FilterTopics handles the API request for filtering topics.
 //
 //	@ID			FilterTopics
 //	@Summary	Filter topics
@@ -22,7 +22,7 @@ import (
 //	@Router		/topics/ [get]
 //	@Security	ApiKeyAuth
 func (h *Handler) FilterTopics(w http.ResponseWriter, r *http.Request) {
-	ctx, span := h.tracer.Start(r.Context(), "FilterBooks")
+	ctx, span := h.tracer.Start(r.Context(), "FilterTopics")
 	defer span.End()
 
 	var req request.FilterTopics

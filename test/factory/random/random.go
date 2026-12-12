@@ -40,7 +40,8 @@ func String(lengthOpt ...int) string {
 
 // Title generates a random string formatted in title case.
 func Title() string {
-	return Element([]string{fake.BookTitle(), fake.MovieName()})
+	// A word of random letters keeps titles, and the slugs made of them, apart.
+	return fake.MovieName() + " " + String(6)
 }
 
 // Email generates randomly constructed email address.

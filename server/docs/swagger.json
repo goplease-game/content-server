@@ -4,552 +4,21 @@
         "contact": {}
     },
     "paths": {
-        "/books/": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "books"
-                ],
-                "summary": "Filter books",
-                "operationId": "FilterBooks",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "name": "author",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "name": "page",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "name": "per_page",
-                        "in": "query"
-                    },
-                    {
-                        "type": "array",
-                        "items": {
-                            "enum": [
-                                "review",
-                                "approved",
-                                "rejected"
-                            ],
-                            "type": "string"
-                        },
-                        "collectionFormat": "csv",
-                        "name": "s",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "name": "search",
-                        "in": "query"
-                    },
-                    {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        },
-                        "collectionFormat": "csv",
-                        "name": "topics",
-                        "in": "query"
-                    },
-                    {
-                        "type": "array",
-                        "items": {
-                            "enum": [
-                                "public",
-                                "private",
-                                "unlisted"
-                            ],
-                            "type": "string"
-                        },
-                        "collectionFormat": "csv",
-                        "name": "v",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/response.FilterBooks"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "422": {
-                        "description": "Unprocessable Entity",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    }
-                }
-            },
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "books"
-                ],
-                "summary": "Create a new book",
-                "operationId": "CreateBook",
-                "parameters": [
-                    {
-                        "description": "Request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/request.CreateBook"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "schema": {
-                            "$ref": "#/definitions/ds.Book"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    }
-                }
-            }
-        },
-        "/books/search/": {
+        "/abilities/": {
             "get": {
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "books"
+                    "parties"
                 ],
-                "summary": "Search books",
-                "operationId": "SearchBooks",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Search query",
-                        "name": "search",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
+                "summary": "Get the ability catalog",
+                "operationId": "ListAbilities",
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "array",
-                                "items": {
-                                    "$ref": "#/definitions/service.SearchBooksResult"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "422": {
-                        "description": "Unprocessable Entity",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    }
-                }
-            }
-        },
-        "/books/{id}/": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "books"
-                ],
-                "summary": "Get book",
-                "operationId": "GetBook",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Book ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "schema": {
-                            "$ref": "#/definitions/ds.Book"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    }
-                }
-            },
-            "put": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "books"
-                ],
-                "summary": "Update book",
-                "operationId": "UpdateBook",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Book ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/request.UpdateBook"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/ds.EntityChangeRequest"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "422": {
-                        "description": "Unprocessable Entity",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "books"
-                ],
-                "summary": "Delete book",
-                "operationId": "DeleteBook",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Book ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/response.Status"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "422": {
-                        "description": "Unprocessable Entity",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    }
-                }
-            }
-        },
-        "/books/{id}/approve/": {
-            "put": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "books"
-                ],
-                "summary": "Approve new book",
-                "operationId": "ApproveNewBook",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Book ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/response.Status"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    }
-                }
-            }
-        },
-        "/books/{id}/edit/": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "books"
-                ],
-                "summary": "Get book for editing",
-                "operationId": "GetBookEditState",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Book ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "schema": {
-                            "$ref": "#/definitions/service.EntityChange"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    }
-                }
-            }
-        },
-        "/books/{id}/reject/": {
-            "put": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "books"
-                ],
-                "summary": "Reject new book",
-                "operationId": "RejectNewBook",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Book ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/request.RejectBook"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "schema": {
-                            "$ref": "#/definitions/response.Status"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/handler.Error"
+                            "$ref": "#/definitions/response.Abilities"
                         }
                     },
                     "500": {
@@ -712,7 +181,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.RejectBook"
+                            "$ref": "#/definitions/request.RejectChangeRequest"
                         }
                     },
                     {
@@ -787,6 +256,252 @@
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            }
+        },
+        "/feedback/": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "feedback"
+                ],
+                "summary": "List feedback",
+                "operationId": "FilterUserFeedback",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "name": "per_page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Resolved keeps only resolved feedback if true, only unresolved if\nfalse; all if not set.",
+                        "name": "resolved",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search keeps only feedback whose text contains it, case ignored.",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "main_menu",
+                            "match"
+                        ],
+                        "type": "string",
+                        "x-enum-varnames": [
+                            "FeedbackFromMainMenu",
+                            "FeedbackFromMatch"
+                        ],
+                        "description": "Source keeps only feedback sent from there; empty keeps all.",
+                        "name": "source",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.FilterUserFeedback"
+                        }
+                    },
+                    "401": {
+                        "description": "Not an admin",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "feedback"
+                ],
+                "summary": "Send feedback",
+                "operationId": "CreateUserFeedback",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Feedback text",
+                        "name": "text",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "enum": [
+                            "main_menu",
+                            "match"
+                        ],
+                        "type": "string",
+                        "description": "Where it is sent from",
+                        "name": "source",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Game server's arena ID, for source match",
+                        "name": "match_id",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Client's build",
+                        "name": "client_version",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Operating system the client runs on",
+                        "name": "os",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "Game log, a JSON array, gzipped or not, for source match",
+                        "name": "game_log",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "PNG of the game, for source match",
+                        "name": "screenshot",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/ds.UserFeedback"
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed or too large request",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "429": {
+                        "description": "Too much feedback sent recently",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            }
+        },
+        "/feedback/{id}/": {
+            "patch": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "feedback"
+                ],
+                "summary": "Mark feedback resolved or not",
+                "operationId": "UpdateUserFeedback",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Feedback ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.UpdateUserFeedback"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.Status"
+                        }
+                    },
+                    "401": {
+                        "description": "Not an admin",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/handler.Error"
                         }
@@ -965,6 +680,231 @@
                 }
             }
         },
+        "/game-ticket/": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "game-server"
+                ],
+                "summary": "Get a ticket for connecting to the game server",
+                "operationId": "CreateGameTicket",
+                "parameters": [
+                    {
+                        "description": "Party to play",
+                        "name": "request",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/request.CreateGameTicket"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.GameTicket"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "404": {
+                        "description": "The party does not exist or is not the user's",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "422": {
+                        "description": "The party is not ready for battle",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            }
+        },
+        "/gs/matches/": {
+            "post": {
+                "security": [
+                    {
+                        "GameServerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "game-server"
+                ],
+                "summary": "Report a finished match (game server only)",
+                "operationId": "CreateGameMatch",
+                "parameters": [
+                    {
+                        "description": "Match report",
+                        "name": "report",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.CreateGameMatch"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.CreateGameMatch"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            }
+        },
+        "/leaderboard/{type}/": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "matches"
+                ],
+                "summary": "Get leaderboard",
+                "operationId": "Leaderboard",
+                "parameters": [
+                    {
+                        "enum": [
+                            "today",
+                            "week",
+                            "month",
+                            "year"
+                        ],
+                        "type": "string",
+                        "description": "Period",
+                        "name": "type",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ds.Leaderboard"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            }
+        },
+        "/matches/{id}/": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "matches"
+                ],
+                "summary": "Get a ranked match",
+                "operationId": "GetGameMatch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Match ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ds.GameMatch"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            }
+        },
         "/pages/{id}/": {
             "put": {
                 "security": [
@@ -1043,7 +983,7 @@
                     "application/json"
                 ],
                 "tags": [
-                    "books"
+                    "pages"
                 ],
                 "summary": "Get page for editing",
                 "operationId": "GetPageEditState",
@@ -1071,6 +1011,456 @@
                     },
                     "401": {
                         "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            }
+        },
+        "/parties/": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "parties"
+                ],
+                "summary": "Get my parties",
+                "operationId": "ListUserParties",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.UserParties"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "parties"
+                ],
+                "summary": "Create a party",
+                "operationId": "CreateParty",
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/ds.Party"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "409": {
+                        "description": "The user already has the maximum number of parties",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            }
+        },
+        "/parties/default/": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "parties"
+                ],
+                "summary": "Get the default party",
+                "operationId": "GetDefaultParty",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ds.Party"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            }
+        },
+        "/parties/{id}/": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "parties"
+                ],
+                "summary": "Get my party",
+                "operationId": "GetUserParty",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Party ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ds.Party"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "parties"
+                ],
+                "summary": "Delete my party",
+                "operationId": "DeleteParty",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Party ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.Status"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "parties"
+                ],
+                "summary": "Update my party",
+                "operationId": "UpdateParty",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Party ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Fields to change",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.UpdateParty"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ds.Party"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            }
+        },
+        "/parties/{id}/units/{slot}/": {
+            "put": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "parties"
+                ],
+                "summary": "Save a unit of my party",
+                "operationId": "SaveUnit",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Party ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Unit slot, 1 to 6",
+                        "name": "slot",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Unit",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SaveUnit"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ds.Party"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "parties"
+                ],
+                "summary": "Clear a unit slot of my party",
+                "operationId": "ClearUnit",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Party ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Unit slot, 1 to 6",
+                        "name": "slot",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ds.Party"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
                         "schema": {
                             "$ref": "#/definitions/handler.Error"
                         }
@@ -1115,12 +1505,10 @@
                     },
                     {
                         "enum": [
-                            "book",
                             "page"
                         ],
                         "type": "string",
                         "x-enum-varnames": [
-                            "EntityTypeBook",
                             "EntityTypePage"
                         ],
                         "name": "type",
@@ -1663,76 +2051,369 @@
                     }
                 }
             }
+        },
+        "/users/{id}/matches/": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "matches"
+                ],
+                "summary": "Get user's match history",
+                "operationId": "FilterUserMatches",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "name": "per_page",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.FilterUserMatches"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/handler.Error"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
-        "ds.Book": {
+        "ability.Ability": {
             "type": "object",
             "properties": {
-                "authors": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/ds.BookAuthor"
-                    }
+                "activation": {
+                    "$ref": "#/definitions/ability.ActivationType"
                 },
-                "cover_file_id": {
-                    "type": "string"
+                "area": {
+                    "$ref": "#/definitions/ability.AreaType"
                 },
-                "created_at": {
+                "area_radius": {
+                    "type": "integer"
+                },
+                "attack_req": {
+                    "description": "AttackReq limits the ability to melee or ranged units.\nEmpty means any unit can take it, see Requirement.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ability.AttackReq"
+                        }
+                    ]
+                },
+                "cooldown": {
+                    "type": "integer"
+                },
+                "damage_hint": {
                     "type": "string"
                 },
                 "description": {
                     "type": "string"
                 },
-                "homepage": {
-                    "type": "string"
+                "effect": {
+                    "$ref": "#/definitions/ability.Effect"
                 },
                 "id": {
+                    "$ref": "#/definitions/ability.ID"
+                },
+                "is_passive": {
+                    "type": "boolean"
+                },
+                "name": {
                     "type": "string"
                 },
-                "owner": {
-                    "type": "string"
+                "range": {
+                    "type": "integer"
                 },
-                "preview_file_id": {
-                    "type": "string"
-                },
-                "public_id": {
-                    "type": "string"
-                },
-                "published_at": {
-                    "type": "string"
-                },
-                "release_date": {
-                    "type": "string"
-                },
-                "status": {
-                    "$ref": "#/definitions/ds.EntityStatus"
-                },
-                "summary": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                },
-                "topics": {
+                "tags": {
+                    "description": "Tags say what the ability does, see Tag. Filled in by ByID.",
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/ds.Topic"
+                        "$ref": "#/definitions/ability.Tag"
                     }
                 },
-                "updated_at": {
-                    "type": "string"
+                "target_mode": {
+                    "$ref": "#/definitions/ability.TargetMode"
                 },
-                "visibility": {
-                    "$ref": "#/definitions/ds.EntityVisibility"
+                "targets_corpses": {
+                    "description": "TargetsCorpses reports whether the ability can hit or move corpses,\nboth friendly and enemy, regardless of TargetMode.",
+                    "type": "boolean"
+                },
+                "type": {
+                    "$ref": "#/definitions/ability.Type"
                 }
             }
         },
-        "ds.BookAuthor": {
+        "ability.ActivationType": {
+            "type": "string",
+            "enum": [
+                "instant",
+                "select_ally",
+                "select_ally_or_self",
+                "select_enemy",
+                "select_any_unit",
+                "select_free_cell",
+                "select_any"
+            ],
+            "x-enum-varnames": [
+                "Instant",
+                "SelectAlly",
+                "SelectAllyOrSelf",
+                "SelectEnemy",
+                "SelectAnyUnit",
+                "SelectFreeCell",
+                "SelectAny"
+            ]
+        },
+        "ability.AreaType": {
+            "type": "string",
+            "enum": [
+                "line",
+                "circle"
+            ],
+            "x-enum-varnames": [
+                "AreaLine",
+                "AreaCircle"
+            ]
+        },
+        "ability.AttackReq": {
+            "type": "string",
+            "enum": [
+                "any",
+                "melee",
+                "ranged"
+            ],
+            "x-enum-varnames": [
+                "AttackAny",
+                "AttackMelee",
+                "AttackRanged"
+            ]
+        },
+        "ability.Effect": {
             "type": "object",
             "properties": {
-                "link": {
+                "add_ap": {
+                    "type": "integer"
+                },
+                "add_atk": {
+                    "type": "integer"
+                },
+                "add_hp": {
+                    "type": "integer"
+                },
+                "add_shield": {
+                    "type": "integer"
+                },
+                "apply_status": {
+                    "$ref": "#/definitions/status.Type"
+                },
+                "bonus_damage": {
+                    "type": "integer"
+                },
+                "deal_alt_damage": {
+                    "type": "integer"
+                },
+                "deal_damage": {
+                    "type": "integer"
+                },
+                "heal_hp": {
+                    "type": "integer"
+                },
+                "pull": {
+                    "description": "Pull is how many cells the target is pulled towards the caster.",
+                    "type": "integer"
+                }
+            }
+        },
+        "ability.ID": {
+            "type": "string",
+            "enum": [
+                "",
+                "basic_melee_attack",
+                "basic_range_attack",
+                "basic_magic_attack",
+                "fortify",
+                "provoke",
+                "shield_bash",
+                "undying_will",
+                "battle_cry",
+                "idolihu_spin",
+                "power_push",
+                "frenzy",
+                "piercing_shot",
+                "hunters_mark",
+                "hamstring_shot",
+                "cover_fire",
+                "shadow_step",
+                "gang_up",
+                "eliminate",
+                "opportunity",
+                "translocation",
+                "time_warp",
+                "purge",
+                "focus_field",
+                "heal",
+                "equalize",
+                "purify",
+                "bottomless_vial",
+                "venom_blade",
+                "haste",
+                "disrupt",
+                "executioner",
+                "bodyguard",
+                "steady_aim",
+                "grappling_hook",
+                "corpse_explosion",
+                "fireball"
+            ],
+            "x-enum-varnames": [
+                "Unknown",
+                "BasicMeleeAttack",
+                "BasicRangeAttack",
+                "BasicMagicAttack",
+                "Fortify",
+                "Provoke",
+                "ShieldBash",
+                "UndyingWill",
+                "BattleCry",
+                "IdolihuSpin",
+                "PowerPush",
+                "Frenzy",
+                "PiercingShot",
+                "HuntersMark",
+                "HamstringShot",
+                "CoverFire",
+                "ShadowStep",
+                "GangUp",
+                "Eliminate",
+                "Opportunity",
+                "Translocation",
+                "TimeWarp",
+                "Purge",
+                "FocusField",
+                "Heal",
+                "Equalize",
+                "Purify",
+                "BottomlessVial",
+                "VenomBlade",
+                "Haste",
+                "Disrupt",
+                "Executioner",
+                "Bodyguard",
+                "SteadyAim",
+                "GrapplingHook",
+                "CorpseExplosion",
+                "Fireball"
+            ]
+        },
+        "ability.Kind": {
+            "type": "string",
+            "enum": [
+                "basic",
+                "active",
+                "passive"
+            ],
+            "x-enum-varnames": [
+                "KindBasic",
+                "KindActive",
+                "KindPassive"
+            ]
+        },
+        "ability.Tag": {
+            "type": "string",
+            "enum": [
+                "damage",
+                "buff",
+                "debuff",
+                "heal",
+                "control"
+            ],
+            "x-enum-varnames": [
+                "TagDamage",
+                "TagBuff",
+                "TagDebuff",
+                "TagHeal",
+                "TagControl"
+            ]
+        },
+        "ability.TargetMode": {
+            "type": "string",
+            "enum": [
+                "self",
+                "allies",
+                "allies_and_self",
+                "enemies",
+                "enemies_and_self",
+                "any",
+                "any_and_self",
+                "corpses"
+            ],
+            "x-enum-varnames": [
+                "TargetSelf",
+                "TargetAllies",
+                "TargetAlliesAndSelf",
+                "TargetEnemies",
+                "TargetEnemiesAndSelf",
+                "TargetAny",
+                "TargetAnyAndSelf",
+                "TargetCorpses"
+            ]
+        },
+        "ability.Type": {
+            "type": "integer",
+            "enum": [
+                1,
+                2
+            ],
+            "x-enum-varnames": [
+                "Skill",
+                "Spell"
+            ]
+        },
+        "ds.Ability": {
+            "type": "object",
+            "properties": {
+                "attack_req": {
+                    "$ref": "#/definitions/ability.AttackReq"
+                },
+                "description": {
                     "type": "string"
+                },
+                "id": {
+                    "$ref": "#/definitions/ability.ID"
+                },
+                "kind": {
+                    "$ref": "#/definitions/ability.Kind"
                 },
                 "name": {
                     "type": "string"
@@ -1808,41 +2489,24 @@
                 "EntityChangeRejected"
             ]
         },
-        "ds.EntityStatus": {
-            "type": "string",
-            "enum": [
-                "review",
-                "approved",
-                "rejected"
-            ],
-            "x-enum-varnames": [
-                "EntityStatusUnderReview",
-                "EntityStatusApproved",
-                "EntityStatusRejected"
-            ]
-        },
         "ds.EntityType": {
             "type": "string",
             "enum": [
-                "book",
                 "page"
             ],
             "x-enum-varnames": [
-                "EntityTypeBook",
                 "EntityTypePage"
             ]
         },
-        "ds.EntityVisibility": {
+        "ds.FeedbackSource": {
             "type": "string",
             "enum": [
-                "public",
-                "private",
-                "unlisted"
+                "main_menu",
+                "match"
             ],
             "x-enum-varnames": [
-                "EntityVisibilityPublic",
-                "EntityVisibilityPrivate",
-                "EntityVisibilityUnlisted"
+                "FeedbackFromMainMenu",
+                "FeedbackFromMatch"
             ]
         },
         "ds.File": {
@@ -1877,10 +2541,235 @@
         "ds.FilePurpose": {
             "type": "string",
             "enum": [
-                "book-cover"
+                "feedback-screenshot",
+                "feedback-game-log"
             ],
             "x-enum-varnames": [
-                "FilePurposeBookCover"
+                "FilePurposeFeedbackScreenshot",
+                "FilePurposeFeedbackGameLog"
+            ]
+        },
+        "ds.GameMatch": {
+            "type": "object",
+            "properties": {
+                "end_reason": {
+                    "$ref": "#/definitions/ds.MatchEndReason"
+                },
+                "ended_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "description": "ID is generated by the game server and doubles as the idempotency key.",
+                    "type": "string"
+                },
+                "ranked": {
+                    "type": "boolean"
+                },
+                "results": {
+                    "description": "Results holds one entry per participant.\nFilled only by queries that load them.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ds.MatchResult"
+                    }
+                },
+                "rounds": {
+                    "type": "integer"
+                },
+                "started_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "ds.Leaderboard": {
+            "type": "object",
+            "properties": {
+                "me": {
+                    "description": "Me is the requesting user's entry, whether or not it is in Top.\nNil for guests and for users without a ranked win in the period.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ds.LeaderboardEntry"
+                        }
+                    ]
+                },
+                "top": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ds.LeaderboardEntry"
+                    }
+                }
+            }
+        },
+        "ds.LeaderboardEntry": {
+            "type": "object",
+            "properties": {
+                "duration_seconds": {
+                    "description": "DurationSeconds is filled from StartedAt/EndedAt after the query.",
+                    "type": "integer"
+                },
+                "ended_at": {
+                    "type": "string"
+                },
+                "match_id": {
+                    "type": "string"
+                },
+                "rank": {
+                    "description": "Rank is the 1-based place; places are unique, ties go to whoever\nreached the score first.",
+                    "type": "integer"
+                },
+                "rounds": {
+                    "type": "integer"
+                },
+                "score": {
+                    "type": "integer"
+                },
+                "user_id": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "ds.MatchEndReason": {
+            "type": "string",
+            "enum": [
+                "normal",
+                "surrender",
+                "timeout",
+                "abandon"
+            ],
+            "x-enum-varnames": [
+                "MatchEndReasonNormal",
+                "MatchEndReasonSurrender",
+                "MatchEndReasonTimeout",
+                "MatchEndReasonAbandon"
+            ]
+        },
+        "ds.MatchResult": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "description": "Name is the display name at the time of the match.",
+                    "type": "string"
+                },
+                "party": {
+                    "description": "Party is the party the player fielded, nil for matches reported\nbefore party snapshots existed.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/party.MatchSnapshot"
+                        }
+                    ]
+                },
+                "player_type": {
+                    "$ref": "#/definitions/ds.PlayerType"
+                },
+                "score": {
+                    "type": "integer"
+                },
+                "user_id": {
+                    "description": "UserID is set only when PlayerType is PlayerTypeUser.",
+                    "type": "string"
+                },
+                "won": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "ds.Party": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "description": {
+                    "description": "Description is a short text about the party, up to\nparty.MaxDescriptionLen characters; may be empty.",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_default": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "problems": {
+                    "description": "Problems lists why the party is not ready for battle.\nFilled by the service, empty when Valid.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/party.Problem"
+                    }
+                },
+                "units": {
+                    "description": "Units is filled only by queries that load them.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ds.PartyUnit"
+                    }
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "valid": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "ds.PartyUnit": {
+            "type": "object",
+            "properties": {
+                "abilities": {
+                    "description": "Abilities maps an ability slot to the ability in it.\nA missing slot is empty.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/ability.ID"
+                    }
+                },
+                "atk": {
+                    "type": "integer"
+                },
+                "attack_style": {
+                    "$ref": "#/definitions/party.AttackStyle"
+                },
+                "attack_type": {
+                    "$ref": "#/definitions/party.AttackType"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "hp": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "mp": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "portrait": {
+                    "type": "string"
+                },
+                "slot": {
+                    "description": "Slot is the unit's place in the party, 1 to Size.",
+                    "type": "integer"
+                }
+            }
+        },
+        "ds.PlayerType": {
+            "type": "string",
+            "enum": [
+                "user",
+                "guest",
+                "bot"
+            ],
+            "x-enum-varnames": [
+                "PlayerTypeUser",
+                "PlayerTypeGuest",
+                "PlayerTypeBot"
             ]
         },
         "ds.Topic": {
@@ -1908,6 +2797,61 @@
                     "type": "string"
                 },
                 "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "ds.UserFeedback": {
+            "type": "object",
+            "properties": {
+                "client_version": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "game_log_id": {
+                    "description": "GameLogID is the file with the match's game log as JSON, when the\nplayer sent it from a match; nil otherwise.",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "mail_error": {
+                    "description": "MailError is why mailing it failed; empty unless it did.",
+                    "type": "string"
+                },
+                "mailed_at": {
+                    "description": "MailedAt is when the feedback was mailed to the team; nil until it was.",
+                    "type": "string"
+                },
+                "match_id": {
+                    "description": "MatchID is the game server's arena ID when sent from a match.",
+                    "type": "string"
+                },
+                "os": {
+                    "type": "string"
+                },
+                "resolved": {
+                    "description": "Resolved is true once the team has dealt with the feedback.",
+                    "type": "boolean"
+                },
+                "screenshot_id": {
+                    "description": "ScreenshotID is the file with a PNG of the game, when the player sent\nit from a match; nil otherwise.",
+                    "type": "string"
+                },
+                "source": {
+                    "$ref": "#/definitions/ds.FeedbackSource"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "description": "UserID is nil for a guest.",
+                    "type": "string"
+                },
+                "username": {
+                    "description": "Username is who sent it, when read with its sender; empty for a guest.",
                     "type": "string"
                 }
             }
@@ -1945,6 +2889,105 @@
                     "additionalProperties": {
                         "type": "string"
                     }
+                }
+            }
+        },
+        "party.AttackStyle": {
+            "type": "string",
+            "enum": [
+                "physical",
+                "magic"
+            ],
+            "x-enum-varnames": [
+                "Physical",
+                "Magic"
+            ]
+        },
+        "party.AttackType": {
+            "type": "string",
+            "enum": [
+                "melee",
+                "ranged"
+            ],
+            "x-enum-varnames": [
+                "Melee",
+                "Ranged"
+            ]
+        },
+        "party.MatchSnapshot": {
+            "type": "object",
+            "properties": {
+                "statuses": {
+                    "description": "Statuses defines every status the units' abilities apply.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/status.Status"
+                    }
+                },
+                "units": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/party.MatchUnit"
+                    }
+                }
+            }
+        },
+        "party.MatchUnit": {
+            "type": "object",
+            "properties": {
+                "abilities": {
+                    "description": "Abilities are the basic attack first, then the rest in slot order.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ability.Ability"
+                    }
+                },
+                "atk": {
+                    "type": "integer"
+                },
+                "attack_style": {
+                    "$ref": "#/definitions/party.AttackStyle"
+                },
+                "attack_type": {
+                    "$ref": "#/definitions/party.AttackType"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "hp": {
+                    "type": "integer"
+                },
+                "mp": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "portrait": {
+                    "type": "string"
+                },
+                "slot": {
+                    "type": "integer"
+                },
+                "survived": {
+                    "description": "Survived is false for a unit that died; a unit never placed survived.",
+                    "type": "boolean"
+                }
+            }
+        },
+        "party.Problem": {
+            "type": "object",
+            "properties": {
+                "field": {
+                    "description": "Field names the unit field at fault, such as \"hp\" or\n\"abilities.passive\". Empty for a problem of the whole party or unit.",
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "slot": {
+                    "description": "Slot is the unit's slot, or 0 for a problem of the whole party.",
+                    "type": "integer"
                 }
             }
         },
@@ -1999,38 +3042,55 @@
                 }
             }
         },
-        "request.CreateBook": {
+        "request.CreateGameMatch": {
             "type": "object",
             "properties": {
-                "authors": {
+                "end_reason": {
+                    "enum": [
+                        "normal",
+                        "surrender",
+                        "timeout",
+                        "abandon"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ds.MatchEndReason"
+                        }
+                    ]
+                },
+                "ended_at": {
+                    "type": "string"
+                },
+                "game_server_version": {
+                    "type": "string"
+                },
+                "id": {
+                    "description": "ID is generated by the game server. Re-sending a report with the same ID is a no-op.",
+                    "type": "string"
+                },
+                "players": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/ds.BookAuthor"
+                        "$ref": "#/definitions/request.MatchPlayer"
                     }
                 },
-                "cover_file_id": {
-                    "type": "string"
+                "ranked": {
+                    "type": "boolean"
                 },
-                "description": {
-                    "type": "string"
+                "rounds": {
+                    "type": "integer"
                 },
-                "homepage": {
+                "started_at": {
                     "type": "string"
-                },
-                "release_date": {
+                }
+            }
+        },
+        "request.CreateGameTicket": {
+            "type": "object",
+            "properties": {
+                "party_id": {
+                    "description": "PartyID is the user's party to play. Empty means the default party.",
                     "type": "string"
-                },
-                "summary": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                },
-                "topics": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
                 }
             }
         },
@@ -2047,6 +3107,51 @@
             "properties": {
                 "email": {
                     "type": "string"
+                }
+            }
+        },
+        "request.MatchPlayer": {
+            "type": "object",
+            "properties": {
+                "client_version": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "party": {
+                    "description": "Party is the party the player fielded, as it entered the match.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/party.MatchSnapshot"
+                        }
+                    ]
+                },
+                "player_id": {
+                    "description": "PlayerID is the game server's ID for this player's connection.",
+                    "type": "string"
+                },
+                "player_type": {
+                    "enum": [
+                        "user",
+                        "guest",
+                        "bot"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ds.PlayerType"
+                        }
+                    ]
+                },
+                "score": {
+                    "type": "integer"
+                },
+                "user_id": {
+                    "description": "UserID must be set for player_type \"user\" and empty otherwise.",
+                    "type": "string"
+                },
+                "won": {
+                    "type": "boolean"
                 }
             }
         },
@@ -2069,7 +3174,7 @@
                 }
             }
         },
-        "request.RejectBook": {
+        "request.RejectChangeRequest": {
             "type": "object",
             "properties": {
                 "note": {
@@ -2077,38 +3182,55 @@
                 }
             }
         },
-        "request.UpdateBook": {
+        "request.SaveUnit": {
             "type": "object",
             "properties": {
-                "authors": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/ds.BookAuthor"
+                "abilities": {
+                    "description": "Abilities maps a slot (active_1, active_2, active_3, passive) to an\nability ID. Leave a slot out to keep it empty.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/ability.ID"
                     }
                 },
-                "cover_file_id": {
-                    "type": "string"
+                "atk": {
+                    "type": "integer"
+                },
+                "attack_style": {
+                    "enum": [
+                        "physical",
+                        "magic"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/party.AttackStyle"
+                        }
+                    ]
+                },
+                "attack_type": {
+                    "enum": [
+                        "melee",
+                        "ranged"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/party.AttackType"
+                        }
+                    ]
                 },
                 "description": {
                     "type": "string"
                 },
-                "homepage": {
+                "hp": {
+                    "type": "integer"
+                },
+                "mp": {
+                    "type": "integer"
+                },
+                "name": {
                     "type": "string"
                 },
-                "release_date": {
+                "portrait": {
                     "type": "string"
-                },
-                "summary": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                },
-                "topics": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
                 }
             }
         },
@@ -2123,6 +3245,26 @@
                 },
                 "title": {
                     "type": "string"
+                }
+            }
+        },
+        "request.UpdateParty": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "request.UpdateUserFeedback": {
+            "type": "object",
+            "properties": {
+                "resolved": {
+                    "description": "Resolved marks the feedback dealt with, or not. Required.",
+                    "type": "boolean"
                 }
             }
         },
@@ -2151,6 +3293,17 @@
                 }
             }
         },
+        "response.Abilities": {
+            "type": "object",
+            "properties": {
+                "abilities": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ds.Ability"
+                    }
+                }
+            }
+        },
         "response.ChangeRequestDiff": {
             "type": "object",
             "properties": {
@@ -2159,6 +3312,15 @@
                     "items": {
                         "$ref": "#/definitions/service.ChangeDiff"
                     }
+                }
+            }
+        },
+        "response.CreateGameMatch": {
+            "type": "object",
+            "properties": {
+                "created": {
+                    "description": "Created is false when a match with this ID was already stored.",
+                    "type": "boolean"
                 }
             }
         },
@@ -2183,20 +3345,6 @@
             "type": "object",
             "properties": {
                 "changes": {}
-            }
-        },
-        "response.FilterBooks": {
-            "type": "object",
-            "properties": {
-                "count": {
-                    "type": "integer"
-                },
-                "data": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/ds.Book"
-                    }
-                }
             }
         },
         "response.FilterChangeRequests": {
@@ -2241,11 +3389,97 @@
                 }
             }
         },
+        "response.FilterUserFeedback": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ds.UserFeedback"
+                    }
+                }
+            }
+        },
+        "response.FilterUserMatches": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/response.UserMatch"
+                    }
+                }
+            }
+        },
+        "response.GameTicket": {
+            "type": "object",
+            "properties": {
+                "expires_at": {
+                    "type": "string"
+                },
+                "ticket": {
+                    "type": "string"
+                }
+            }
+        },
         "response.Status": {
             "type": "object",
             "properties": {
                 "success": {
                     "type": "boolean"
+                }
+            }
+        },
+        "response.UserMatch": {
+            "type": "object",
+            "properties": {
+                "duration_seconds": {
+                    "type": "integer"
+                },
+                "end_reason": {
+                    "$ref": "#/definitions/ds.MatchEndReason"
+                },
+                "ended_at": {
+                    "type": "string"
+                },
+                "match_id": {
+                    "type": "string"
+                },
+                "ranked": {
+                    "type": "boolean"
+                },
+                "rounds": {
+                    "type": "integer"
+                },
+                "score": {
+                    "type": "integer"
+                },
+                "started_at": {
+                    "type": "string"
+                },
+                "won": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "response.UserParties": {
+            "type": "object",
+            "properties": {
+                "limit": {
+                    "description": "Limit is how many parties the user can have.",
+                    "type": "integer"
+                },
+                "parties": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ds.Party"
+                    }
                 }
             }
         },
@@ -2297,32 +3531,77 @@
                 }
             }
         },
-        "service.SearchBookType": {
+        "status.Alignment": {
             "type": "string",
             "enum": [
-                "book",
-                "author",
-                "topic"
+                "positive",
+                "negative",
+                "neutral"
             ],
             "x-enum-varnames": [
-                "SearchBookTypeBook",
-                "SearchBookTypeAuthor",
-                "SearchBookTypeTopic"
+                "Positive",
+                "Negative",
+                "Neutral"
             ]
         },
-        "service.SearchBooksResult": {
+        "status.Status": {
             "type": "object",
             "properties": {
+                "alignment": {
+                    "$ref": "#/definitions/status.Alignment"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "duration": {
+                    "description": "Duration -1 - permanent",
+                    "type": "integer"
+                },
+                "initial_value": {
+                    "type": "integer"
+                },
                 "name": {
                     "type": "string"
                 },
                 "type": {
-                    "$ref": "#/definitions/service.SearchBookType"
-                },
-                "url": {
-                    "type": "string"
+                    "$ref": "#/definitions/status.Type"
                 }
             }
+        },
+        "status.Type": {
+            "type": "string",
+            "enum": [
+                "provoked",
+                "provoking",
+                "stunned",
+                "rallied",
+                "marked",
+                "hamstrung",
+                "sharpened",
+                "debuff_ward",
+                "temporal_anchor",
+                "frenzied",
+                "impatience",
+                "poisoned",
+                "hasted",
+                "disrupted"
+            ],
+            "x-enum-varnames": [
+                "Provoked",
+                "Provoking",
+                "Stunned",
+                "Rallied",
+                "Marked",
+                "Hamstrung",
+                "Sharpened",
+                "DebuffWard",
+                "TemporalAnchor",
+                "Frenzied",
+                "Impatience",
+                "Poisoned",
+                "Hasted",
+                "Disrupted"
+            ]
         }
     }
 }

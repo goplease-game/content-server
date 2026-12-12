@@ -121,7 +121,7 @@ func (h *Handler) ApplyChangeRequest(w http.ResponseWriter, r *http.Request) {
 //	@Tags		change-requests
 //	@Accept		json
 //	@Produce	json
-//	@Param		request	body		request.RejectBook	true	"Request body"
+//	@Param		request	body		request.RejectChangeRequest	true	"Request body"
 //	@Param		id	path		string	true	"Change request ID"
 //	@Success	200		{object}	service.ChangeDiff
 //	@Failure	400		{object}	Error
