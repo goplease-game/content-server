@@ -99,6 +99,12 @@ jobs:
       - name: Migrate DB
         run: go run ./cmd/cli/main.go migrate
 
+      # Before the tests, like the migrations: each test package syncs on
+      # start, and on an empty DB packages running at once would each create
+      # the default party.
+      - name: Sync abilities and default party
+        run: go run ./cmd/cli/main.go sync_abilities
+
       - name: Run tests
         run: go test -json ./... 2>&1 | tee /tmp/gotest.log | gotestfmt
         continue-on-error: true
