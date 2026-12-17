@@ -142,8 +142,20 @@ func (s *Seed) All(ctx context.Context, count int) (err error) {
 		return err
 	}
 
+	// A few posts: they do not grow with the players.
+	err = s.Posts(ctx, min(max(count/postsPerUsers, 1), postsMax))
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
+
+// For how many seeded users All seeds one post, and the most posts it seeds.
+const (
+	postsPerUsers = 5
+	postsMax      = 30
+)
 
 // matchesPerUser is how many matches All seeds for each seeded user.
 const matchesPerUser = 3

@@ -90,6 +90,14 @@ templ Dashboard(d Data) {
                     </a>
                 </li>
 
+                <li>
+                    <a @click.prevent="navigate('posts')" href="#posts"
+                       :class="{'dashboard-menu-active': currentRoute === 'posts'}">
+                        @icon.Megaphone()
+                        Posts
+                    </a>
+                </li>
+
                 <hr class="my-1 border-neutral-content/30">
                 <li><a href="/">
                     @icon.Home()

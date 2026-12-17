@@ -40,7 +40,7 @@ func Default(d Data) templ.Component {
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(d.Title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/layout/default.templ`, Line: 15, Col: 19}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `layout/default.templ`, Line: 15, Col: 19}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 		if templ_7745c5c3_Err != nil {
@@ -53,7 +53,7 @@ func Default(d Data) templ.Component {
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(d.MetaAuthor)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/layout/default.templ`, Line: 16, Col: 45}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `layout/default.templ`, Line: 16, Col: 45}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
@@ -66,7 +66,7 @@ func Default(d Data) templ.Component {
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(d.MetaDescription)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/layout/default.templ`, Line: 17, Col: 55}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `layout/default.templ`, Line: 17, Col: 55}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 		if templ_7745c5c3_Err != nil {
@@ -79,13 +79,13 @@ func Default(d Data) templ.Component {
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(d.MetaKeywords)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/layout/default.templ`, Line: 18, Col: 49}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `layout/default.templ`, Line: 18, Col: 49}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"><script>\r\n                const menuItems = [\r\n                    { href: \"/\", text: \"PLAY\", iconId: \"icon-swords\" },\r\n                    { href: \"/about/\",      text: \"ABOUT\",      iconId: \"icon-info\" },\r\n                    { href: \"/download/\",     text: \"DOWNLOAD\",     iconId: \"icon-download\" },\r\n                ];\r\n            </script></head><template id=\"icon-swords\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"><script>\r\n                const menuItems = [\r\n                    { href: \"/\", text: \"PLAY\", iconId: \"icon-swords\" },\r\n                    { href: \"/updates/\",    text: \"UPDATES\",    iconId: \"icon-megaphone\" },\r\n                    { href: \"/about/\",      text: \"ABOUT\",      iconId: \"icon-info\" },\r\n                    { href: \"/download/\",     text: \"DOWNLOAD\",     iconId: \"icon-download\" },\r\n                ];\r\n            </script></head><template id=\"icon-swords\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -93,7 +93,15 @@ func Default(d Data) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</template><template id=\"icon-info\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</template><template id=\"icon-megaphone\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = icon.Megaphone().Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</template><template id=\"icon-info\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -101,7 +109,7 @@ func Default(d Data) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</template><template id=\"icon-download\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</template><template id=\"icon-download\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -109,12 +117,12 @@ func Default(d Data) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</template><body class=\"bg-gray-100 font-sans w-full min-h-screen flex flex-col\"><header class=\"navbar bg-gray-600 text-neutral-content shadow-sm\"><div class=\"flex-none pl-10\"><a class=\"logo\" href=\"/\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" viewBox=\"0 0 120 30\"><path fill=\"currentColor\" d=\"M111.092 24.096h-1.827V.251h10.733V4.22h-6.613v6.052h5.782v3.952h-5.782v5.904h6.613v3.968h-8.906m-10.434.246c-1.274 0-2.362-.232-3.265-.697-.903-.464-1.595-1.134-2.077-2.009-.482-.874-.723-1.935-.723-3.181v-1.279l4.104-.033v1.279c0 .601.172 1.074.515 1.419.344.344.82.516 1.429.516.598 0 1.061-.169 1.388-.508.326-.339.49-.804.49-1.394v-2.083c0-.492-.147-.904-.441-1.238-.293-.333-.684-.634-1.171-.902s-1.013-.538-1.578-.812c-.543-.273-1.094-.579-1.654-.918-.559-.339-1.069-.746-1.528-1.222q-.69-.714-1.113-1.746c-.283-.689-.424-1.52-.424-2.493v-1.23c0-1.837.523-3.264 1.57-4.28C97.227.514 98.703.005 100.608.005c1.85 0 3.295.514 4.337 1.542 1.041 1.028 1.561 2.471 1.561 4.329v1.345l-4.104.049V5.909c0-.612-.157-1.09-.473-1.435-.316-.344-.756-.516-1.321-.516-.598 0-1.061.156-1.387.467-.327.312-.491.741-.491 1.287v1.591c0 .558.169 1.014.507 1.37.338.355.775.667 1.313.934.537.268 1.105.561 1.703.878.52.262 1.038.547 1.553.852.516.307.986.678 1.413 1.116.426.437.77.978 1.03 1.623q.39.9675.39 2.394v1.985c0 1.859-.523 3.304-1.57 4.337-1.047 1.034-2.517 1.55-4.411 1.55M89.632 20.39h-4.766l-.74 3.706h-4.088L85.804.251h2.891l5.765 23.845h-4.087zM87.249 8.468l-1.622 8.117h3.245zm-17.08 15.628h-1.828V.251h10.733V4.22h-6.612v6.052h5.782v3.952h-5.782v5.904h6.612v3.968h-8.905m-12.661 0h-1.695V.251h4.121v19.942h6.28v3.903h-8.706m-6.854-9.864c-.848.41-1.869.615-3.066.615h-2.193v9.249h-4.121V.251h6.314c1.208 0 2.232.208 3.074.624.842.415 1.487 1.022 1.936 1.82.448.798.673 1.766.673 2.903v4.018c0 1.104-.225 2.047-.673 2.828q-.6735 1.173-1.944 1.788M49.1 6.188c0-.645-.141-1.145-.423-1.501-.283-.355-.684-.532-1.205-.532h-2.077v6.789h2.077c.509 0 .908-.172 1.196-.517.288-.344.432-.822.432-1.435zM28.015 20.029h4.121V25.9L28.015 30zm-4.145 3.649c-.925.443-2.036.664-3.332.664s-2.406-.221-3.331-.664-1.631-1.082-2.118-1.919c-.488-.836-.731-1.845-.731-3.025V5.614c0-1.191.243-2.206.731-3.042q.7305-1.254 2.118-1.911c.925-.437 2.035-.656 3.331-.656s2.407.219 3.332.656q1.3875.657 2.118 1.911c.488.836.731 1.851.731 3.042v13.12c0 1.18-.243 2.189-.731 3.025-.487.837-1.193 1.476-2.118 1.919M22.549 6.106c0-.645-.175-1.148-.523-1.509-.349-.36-.845-.541-1.488-.541-.631 0-1.121.181-1.47.541-.349.361-.523.864-.523 1.509v12.103c0 .656.174 1.164.523 1.525s.839.541 1.47.541c.643 0 1.139-.18 1.488-.541.348-.361.523-.869.523-1.525zM9.315 23.629c-.892.475-1.969.713-3.232.713-1.274 0-2.365-.229-3.273-.689q-1.3635-.6885-2.085-1.992-.723-1.3035-.723-3.141V6.155c0-1.29.235-2.394.706-3.312.471-.919 1.155-1.621 2.052-2.108.897-.486 1.972-.73 3.223-.73 1.241 0 2.299.236 3.174.706s1.545 1.15 2.01 2.041c.466.892.698 1.966.698 3.223v1.837H7.628V5.975c0-.58-.149-1.033-.448-1.361q-.4485-.492-1.197-.492c-.554 0-.991.183-1.312.549-.322.367-.482.861-.482 1.484V18.52q0 .771.507 1.23c.337.307.8.46 1.387.46.609 0 1.086-.162 1.429-.484.343-.323.515-.768.515-1.337v-3.263H6v-3.903h6.065v7.133c0 1.258-.236 2.332-.707 3.223-.47.891-1.152 1.574-2.043 2.05\"></path></svg></a></div><div class=\"absolute left-1/2 -translate-x-1/2\"><ul class=\"menu menu-horizontal\" x-data=\"{\r\n      path: window.location.pathname,\r\n      items: menuItems,\r\n      mountIcon(el, id) {\r\n        const tpl = document.getElementById(id);\r\n        el.replaceChildren(tpl.content.cloneNode(true));\r\n      }\r\n    }\"><template x-for=\"item in items\" :key=\"item.href\"><li><a :href=\"item.href\" class=\"rounded-none inline-flex items-center\" :class=\"(item.href === '/' ? path === '/' : path.startsWith(item.href)) ? 'border-b-2 link-info border-info' : ''\"><span x-init=\"mountIcon($el, item.iconId)\"></span> <span x-text=\"item.text\"></span></a></li></template></ul></div><div class=\"flex-none ml-auto\"><ul class=\"menu menu-horizontal\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</template><body class=\"bg-gray-100 font-sans w-full min-h-screen flex flex-col\"><header class=\"navbar bg-gray-600 text-neutral-content shadow-sm\"><div class=\"flex-none pl-10\"><a class=\"logo\" href=\"/\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" viewBox=\"0 0 120 30\"><path fill=\"currentColor\" d=\"M111.092 24.096h-1.827V.251h10.733V4.22h-6.613v6.052h5.782v3.952h-5.782v5.904h6.613v3.968h-8.906m-10.434.246c-1.274 0-2.362-.232-3.265-.697-.903-.464-1.595-1.134-2.077-2.009-.482-.874-.723-1.935-.723-3.181v-1.279l4.104-.033v1.279c0 .601.172 1.074.515 1.419.344.344.82.516 1.429.516.598 0 1.061-.169 1.388-.508.326-.339.49-.804.49-1.394v-2.083c0-.492-.147-.904-.441-1.238-.293-.333-.684-.634-1.171-.902s-1.013-.538-1.578-.812c-.543-.273-1.094-.579-1.654-.918-.559-.339-1.069-.746-1.528-1.222q-.69-.714-1.113-1.746c-.283-.689-.424-1.52-.424-2.493v-1.23c0-1.837.523-3.264 1.57-4.28C97.227.514 98.703.005 100.608.005c1.85 0 3.295.514 4.337 1.542 1.041 1.028 1.561 2.471 1.561 4.329v1.345l-4.104.049V5.909c0-.612-.157-1.09-.473-1.435-.316-.344-.756-.516-1.321-.516-.598 0-1.061.156-1.387.467-.327.312-.491.741-.491 1.287v1.591c0 .558.169 1.014.507 1.37.338.355.775.667 1.313.934.537.268 1.105.561 1.703.878.52.262 1.038.547 1.553.852.516.307.986.678 1.413 1.116.426.437.77.978 1.03 1.623q.39.9675.39 2.394v1.985c0 1.859-.523 3.304-1.57 4.337-1.047 1.034-2.517 1.55-4.411 1.55M89.632 20.39h-4.766l-.74 3.706h-4.088L85.804.251h2.891l5.765 23.845h-4.087zM87.249 8.468l-1.622 8.117h3.245zm-17.08 15.628h-1.828V.251h10.733V4.22h-6.612v6.052h5.782v3.952h-5.782v5.904h6.612v3.968h-8.905m-12.661 0h-1.695V.251h4.121v19.942h6.28v3.903h-8.706m-6.854-9.864c-.848.41-1.869.615-3.066.615h-2.193v9.249h-4.121V.251h6.314c1.208 0 2.232.208 3.074.624.842.415 1.487 1.022 1.936 1.82.448.798.673 1.766.673 2.903v4.018c0 1.104-.225 2.047-.673 2.828q-.6735 1.173-1.944 1.788M49.1 6.188c0-.645-.141-1.145-.423-1.501-.283-.355-.684-.532-1.205-.532h-2.077v6.789h2.077c.509 0 .908-.172 1.196-.517.288-.344.432-.822.432-1.435zM28.015 20.029h4.121V25.9L28.015 30zm-4.145 3.649c-.925.443-2.036.664-3.332.664s-2.406-.221-3.331-.664-1.631-1.082-2.118-1.919c-.488-.836-.731-1.845-.731-3.025V5.614c0-1.191.243-2.206.731-3.042q.7305-1.254 2.118-1.911c.925-.437 2.035-.656 3.331-.656s2.407.219 3.332.656q1.3875.657 2.118 1.911c.488.836.731 1.851.731 3.042v13.12c0 1.18-.243 2.189-.731 3.025-.487.837-1.193 1.476-2.118 1.919M22.549 6.106c0-.645-.175-1.148-.523-1.509-.349-.36-.845-.541-1.488-.541-.631 0-1.121.181-1.47.541-.349.361-.523.864-.523 1.509v12.103c0 .656.174 1.164.523 1.525s.839.541 1.47.541c.643 0 1.139-.18 1.488-.541.348-.361.523-.869.523-1.525zM9.315 23.629c-.892.475-1.969.713-3.232.713-1.274 0-2.365-.229-3.273-.689q-1.3635-.6885-2.085-1.992-.723-1.3035-.723-3.141V6.155c0-1.29.235-2.394.706-3.312.471-.919 1.155-1.621 2.052-2.108.897-.486 1.972-.73 3.223-.73 1.241 0 2.299.236 3.174.706s1.545 1.15 2.01 2.041c.466.892.698 1.966.698 3.223v1.837H7.628V5.975c0-.58-.149-1.033-.448-1.361q-.4485-.492-1.197-.492c-.554 0-.991.183-1.312.549-.322.367-.482.861-.482 1.484V18.52q0 .771.507 1.23c.337.307.8.46 1.387.46.609 0 1.086-.162 1.429-.484.343-.323.515-.768.515-1.337v-3.263H6v-3.903h6.065v7.133c0 1.258-.236 2.332-.707 3.223-.47.891-1.152 1.574-2.043 2.05\"></path></svg></a></div><div class=\"absolute left-1/2 -translate-x-1/2\"><ul class=\"menu menu-horizontal\" x-data=\"{\r\n      path: window.location.pathname,\r\n      items: menuItems,\r\n      mountIcon(el, id) {\r\n        const tpl = document.getElementById(id);\r\n        el.replaceChildren(tpl.content.cloneNode(true));\r\n      }\r\n    }\"><template x-for=\"item in items\" :key=\"item.href\"><li><a :href=\"item.href\" class=\"rounded-none inline-flex items-center\" :class=\"(item.href === '/' ? path === '/' : path.startsWith(item.href)) ? 'border-b-2 link-info border-info' : ''\"><span x-init=\"mountIcon($el, item.iconId)\"></span> <span x-text=\"item.text\"></span></a></li></template></ul></div><div class=\"flex-none ml-auto\"><ul class=\"menu menu-horizontal\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if d.User == nil {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<li><a href=\"/users/sign-in/\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<li><a href=\"/users/sign-in/\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -122,7 +130,7 @@ func Default(d Data) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "Sign in</a></li><li><a href=\"/users/sign-up/\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "Sign in</a></li><li><a href=\"/users/sign-up/\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -130,12 +138,12 @@ func Default(d Data) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "Sign up</a></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "Sign up</a></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><details class=\"dropdown dropdown-end\"><summary class=\"flex items-center\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<li><details class=\"dropdown dropdown-end\"><summary class=\"flex items-center\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -146,18 +154,18 @@ func Default(d Data) templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(d.User.Username)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/layout/default.templ`, Line: 77, Col: 57}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `layout/default.templ`, Line: 79, Col: 57}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</summary><ul class=\"dropdown-content  bg-gray-600  rounded-t-none min-w-40\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</summary><ul class=\"dropdown-content  bg-gray-600  rounded-t-none min-w-40\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if d.User.IsAdmin {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<li><a href=\"/dashboard/\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<li><a href=\"/dashboard/\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -165,12 +173,12 @@ func Default(d Data) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "Dashboard</a></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "Dashboard</a></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><a href=\"/users/settings/\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<li><a href=\"/users/settings/\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -178,7 +186,7 @@ func Default(d Data) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "Settings</a></li><hr class=\"my-1 border-neutral-content/30\"><li><a href=\"/users/sign-out/\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "Settings</a></li><hr class=\"my-1 border-neutral-content/30\"><li><a href=\"/users/sign-out/\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -186,12 +194,12 @@ func Default(d Data) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "Sign out</a></li></ul></details></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Sign out</a></li></ul></details></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</ul></div></header><main class=\"flex-1 max-w-6xl mx-auto justify-center\"><div class=\"gap-8 p-4\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</ul></div></header><main class=\"flex-1 max-w-6xl mx-auto justify-center\"><div class=\"gap-8 p-4\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -199,7 +207,7 @@ func Default(d Data) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</div></main><footer><div class=\"grid grid-cols-3 max-w-6xl mx-auto\"><div>2026 <a href=\"/\">go, please</a></div><div class=\"text-center\"></div><div class=\"text-right\"><a href=\"https://github.com/goplease-game\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</div></main><footer><div class=\"grid grid-cols-3 max-w-6xl mx-auto\"><div>2026 <a href=\"/\">go, please</a></div><div class=\"text-center\"></div><div class=\"text-right\"><a href=\"https://github.com/goplease-game\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -207,7 +215,7 @@ func Default(d Data) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "Source</a></div></div></footer></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "Source</a></div></div></footer></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

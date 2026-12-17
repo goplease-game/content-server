@@ -1,0 +1,218 @@
+<div x-data="window.dashboardComponents['posts']()">
+    <!-- Filters and Add -->
+    <div class="flex flex-wrap items-center gap-2 mb-4">
+        <div class="join">
+            <template x-for="k in kinds" :key="k.value">
+                <button type="button" class="join-item btn btn-sm"
+                        :class="filters.kind === k.value ? 'btn-primary' : ''"
+                        @click="setKind(k.value)" x-text="k.label"></button>
+            </template>
+        </div>
+        <button type="button" class="btn btn-sm btn-success ml-auto" @click="openAdd()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                <path d="M12 5v14"/>
+                <path d="M5 12h14"/>
+            </svg>
+            Add
+        </button>
+    </div>
+
+    <!-- Pagination (top) -->
+    <div x-show="!error" class="flex items-center justify-between mb-4" x-cloak>
+        <div class="text-sm text-gray-500">
+            <span x-text="'Total: ' + data.count"></span>
+            <span class="mx-2">•</span>
+            <span x-text="'Page ' + pagination.page + ' of ' + totalPages"></span>
+        </div>
+
+        <div class="flex items-center gap-2" x-show="totalPages > 1">
+            <button class="btn btn-sm" :class="pagination.page === 1 ? 'btn-active' : ''"
+                    :disabled="loading" @click="gotoPage(1)">1</button>
+            <template x-if="showLeftDots">
+                <span class="px-1 select-none">...</span>
+            </template>
+            <template x-for="p in pageButtons" :key="p">
+                <button class="btn btn-sm" :class="p === pagination.page ? 'btn-active' : ''"
+                        :disabled="loading" @click="gotoPage(p)" x-text="p"></button>
+            </template>
+            <template x-if="showRightDots">
+                <span class="px-1 select-none">...</span>
+            </template>
+            <button class="btn btn-sm" :class="pagination.page === totalPages ? 'btn-active' : ''"
+                    :disabled="loading" @click="gotoPage(totalPages)" x-text="totalPages"></button>
+        </div>
+    </div>
+
+    <div x-show="loading" class="flex justify-center py-8">
+        <span class="loading loading-spinner loading-lg"></span>
+    </div>
+
+    <!-- Error state -->
+    <div x-show="error" class="alert alert-error mb-4" x-cloak>
+        <span x-text="error"></span>
+    </div>
+
+    <!-- Table -->
+    <div x-show="!loading && !error" class="overflow-x-auto bg-white" x-cloak>
+        <table class="table table-zebra">
+            <thead>
+            <tr>
+                <th>Published</th>
+                <th>Kind</th>
+                <th>Title</th>
+                <th>Version</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <template x-for="post in data.data" :key="post.id">
+                <tr class="cursor-pointer hover:bg-base-200" @click="openEdit(post)">
+                    <td class="whitespace-nowrap">
+                        <span x-text="formatDate(post.published)"></span>
+                        <span x-show="isScheduled(post)" class="badge badge-sm badge-warning ml-1">scheduled</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-sm whitespace-nowrap"
+                              :class="post.kind === 'changelog' ? 'badge-info' : 'badge-ghost'"
+                              x-text="kindLabel(post.kind)"></span>
+                    </td>
+                    <td class="max-w-md">
+                        <div class="flex items-center gap-2">
+                            <span x-show="post.highlight" title="Highlighted" class="text-warning">★</span>
+                            <span class="line-clamp-1 break-words font-medium" x-text="post.title"></span>
+                        </div>
+                        <div class="line-clamp-1 break-words text-sm opacity-60" x-text="post.body"></div>
+                    </td>
+                    <td class="font-mono text-sm whitespace-nowrap" x-text="post.version || ''"></td>
+                    <td class="text-right">
+                        <div class="tooltip tooltip-left" data-tip="Delete">
+                            <button type="button" class="btn btn-sm btn-circle btn-ghost text-error" aria-label="Delete"
+                                    :disabled="!!deleting[post.id]" @click.stop="remove(post)">
+                                <span class="loading loading-spinner loading-xs" x-show="deleting[post.id]" x-cloak></span>
+                                <svg x-show="!deleting[post.id]" xmlns="http://www.w3.org/2000/svg"
+                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                     stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                                    <path d="M3 6h18"/>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </template>
+            </tbody>
+        </table>
+
+        <!-- Empty state -->
+        <div x-show="data.data.length === 0" class="text-center py-8 text-gray-500">No posts</div>
+    </div>
+
+    <!-- Add / edit modal -->
+    <dialog class="modal" x-ref="formModal">
+        <div class="modal-box w-11/12 max-w-6xl">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="Close">✕</button>
+            </form>
+
+            <h3 class="font-bold text-lg" x-text="editing ? 'Edit post' : 'Add post'"></h3>
+
+            <form class="mt-4 flex flex-col gap-3" @submit.prevent="save()">
+                <div class="flex flex-wrap gap-3">
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend">Kind</legend>
+                        <select class="select" x-model="form.kind">
+                            <option value="announcement">Announcement</option>
+                            <option value="changelog">Changelog</option>
+                        </select>
+                        <p class="text-error" x-show="formErrors.kind" x-text="formErrors.kind"></p>
+                    </fieldset>
+
+                    <fieldset class="fieldset" x-show="form.kind === 'changelog'">
+                        <legend class="fieldset-legend">Version</legend>
+                        <input type="text" class="input w-32 font-mono" placeholder="0.6.0" x-model="form.version">
+                        <p class="text-error" x-show="formErrors.version" x-text="formErrors.version"></p>
+                    </fieldset>
+
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend">Published</legend>
+                        <input type="datetime-local" class="input" x-model="form.published">
+                        <p class="opacity-60" x-show="!form.published">Empty publishes it on save</p>
+                        <p class="text-error" x-show="formErrors.published" x-text="formErrors.published"></p>
+                    </fieldset>
+                </div>
+
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">Title</legend>
+                    <input type="text" class="input w-full" maxlength="200" x-model="form.title">
+                    <p class="text-error" x-show="formErrors.title" x-text="formErrors.title"></p>
+                </fieldset>
+
+                <div class="grid gap-3 lg:grid-cols-2">
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend">Body (Markdown)</legend>
+                        <div class="flex flex-wrap items-center gap-1">
+                            <button type="button" class="btn btn-xs font-bold" title="Bold"
+                                    @click="wrapSelection('**', '**')">B</button>
+                            <button type="button" class="btn btn-xs" title="Link"
+                                    @click="wrapSelection('[', '](https://)')">Link</button>
+                            <button type="button" class="btn btn-xs" title="Heading"
+                                    @click="prefixLines('## ')">H</button>
+                            <button type="button" class="btn btn-xs" title="List"
+                                    @click="prefixLines('- ')">List</button>
+                            <button type="button" class="btn btn-xs" title="Rule"
+                                    @click="insertRule()">―</button>
+                            <span class="mx-1 h-4 border-l border-base-300"></span>
+                            <input type="color" class="h-6 w-8 cursor-pointer" title="Colour" x-model="color">
+                            <button type="button" class="btn btn-xs" title="Colour the selection"
+                                    @click="wrapSelection(`<span style=&quot;color:${color}&quot;>`, '</span>')">
+                                <span :style="`color:${color}`">Colour</span>
+                            </button>
+                        </div>
+                        <!-- Grows with its text: see fitBody. -->
+                        <textarea class="textarea w-full min-h-80 font-mono overflow-hidden resize-none"
+                                  x-ref="body" x-model="form.body"
+                                  x-effect="form.body; fitBody()"
+                                  @input.debounce.400ms="renderPreview()"></textarea>
+                        <p class="text-error" x-show="formErrors.body" x-text="formErrors.body"></p>
+                        <p class="opacity-60">
+                            # ## ### headings · **bold** · [text](https://…) · - or 1. lists · --- rule ·
+                            &lt;span style="color:#rrggbb"&gt;colour&lt;/span&gt;
+                        </p>
+                    </fieldset>
+
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend">
+                            Preview
+                            <span class="loading loading-spinner loading-xs" x-show="previewing" x-cloak></span>
+                        </legend>
+                        <div class="prose prose-sm max-w-none min-h-80 rounded-box border border-base-300 bg-base-100 p-3"
+                             x-html="previewHTML"></div>
+                    </fieldset>
+                </div>
+
+                <label class="label">
+                    <input type="checkbox" class="checkbox" x-model="form.highlight">
+                    Highlight
+                </label>
+
+                <div class="alert alert-error" x-show="formError" x-cloak>
+                    <span x-text="formError"></span>
+                </div>
+
+                <div class="modal-action">
+                    <button type="button" class="btn" @click="closeForm()">Cancel</button>
+                    <button type="submit" class="btn btn-success" :disabled="saving">
+                        <span class="loading loading-spinner loading-xs" x-show="saving" x-cloak></span>
+                        <span x-text="editing ? 'Save' : 'Add'"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <form method="dialog" class="modal-backdrop">
+            <button aria-label="Close backdrop">close</button>
+        </form>
+    </dialog>
+</div>

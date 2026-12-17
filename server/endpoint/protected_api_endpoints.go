@@ -34,6 +34,13 @@ func (r *Router) ProtectedAPIEndpoints() {
 		GET("/", r.handler.FilterUserFeedback).
 		PATCH("/{id}/", r.handler.UpdateUserFeedback)
 
+	// posts; players read them through the public API
+	r.Group("/posts/", r.mw.AdminOnly).
+		POST("/", r.handler.CreatePost).
+		POST("/preview/", r.handler.PreviewPostBody).
+		PATCH("/{id}/", r.handler.UpdatePost).
+		DELETE("/{id}/", r.handler.DeletePost)
+
 	r.POST("/device-auth/{code}/approve/", r.handler.ApproveDeviceAuthRequest)
 	r.POST("/device-auth/{code}/deny/", r.handler.DenyDeviceAuthRequest)
 

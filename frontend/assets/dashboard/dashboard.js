@@ -4,7 +4,8 @@ window.dashboardComponents = {
     'page-edits': null,
     'log': null,
     'change-requests': null,
-    'feedback': null
+    'feedback': null,
+    'posts': null
 };
 
 window.formatDate = function (dateString) {
@@ -159,6 +160,7 @@ function dashboardApp() {
                 'home': 'Dashboard',
                 'change-requests': 'Change requests',
                 'feedback': 'Feedback',
+                'posts': 'Posts',
             };
             return titles[route] || 'Dashboard';
         }
