@@ -15,7 +15,7 @@ var (
 )
 
 var seedAvailableData = []string{
-	"all", "users", "matches", "feedback",
+	"all", "users", "matches", "feedback", "posts",
 }
 
 // NewSeedDataCmd returns a CLI command to seed the database with test data.
@@ -54,6 +54,8 @@ func (cmd *seedDataCmd) Handle(ctx context.Context) (err error) {
 		err = s.Matches(ctx, *cmd.Count)
 	case "feedback":
 		err = s.Feedback(ctx, *cmd.Count)
+	case "posts":
+		err = s.Posts(ctx, *cmd.Count)
 	default:
 		err = errInvalidDataName
 	}

@@ -16,6 +16,11 @@ func (r *Router) PublicAPIEndpoints() {
 	// feedback: guests can send it too
 	r.POST("feedback/", r.handler.CreateUserFeedback)
 
+	// posts: admins write them through the protected API
+	r.Group("posts").
+		GET("/", r.handler.FilterPosts).
+		GET("/{id}/", r.handler.GetPost)
+
 	// users
 	r.Group("users").
 		POST("sign-up/", r.handler.UserSignUp).

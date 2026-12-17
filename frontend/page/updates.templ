@@ -1,0 +1,95 @@
+package page
+
+import (
+	"strconv"
+	"time"
+
+	"github.com/goplease-game/content-server/app/ds"
+)
+
+// UpdatesData is a page of the Updates: its posts, newest first, which page it
+// is, from 1, and how many there are.
+type UpdatesData struct {
+	Posts []ds.Post
+	Page  int
+	Pages int
+}
+
+// updateKind is what a post is, as its badge says.
+func updateKind(p ds.Post) string {
+	if p.Kind != ds.PostChangelog {
+		return "Announcement"
+	}
+	if p.Version != "" {
+		return "Changelog " + p.Version
+	}
+
+	return "Changelog"
+}
+
+func updateKindClass(p ds.Post) string {
+	if p.Kind == ds.PostChangelog {
+		return "badge-success"
+	}
+
+	return "badge-info"
+}
+
+func updatesPageURL(page int) templ.SafeURL {
+	if page <= 1 {
+		return templ.SafeURL("/updates/")
+	}
+
+	return templ.SafeURL("/updates/?page=" + strconv.Itoa(page))
+}
+
+templ Updates(d UpdatesData) {
+	<div class="w-3xl max-w-full mx-auto">
+		<h1 class="text-3xl mb-6">Updates</h1>
+		if len(d.Posts) == 0 {
+			<div class="opacity-70">
+				Nothing here yet.
+				if d.Page > 1 {
+					<a class="link link-info" href={ updatesPageURL(1) }>Back to the latest updates</a>
+				}
+			</div>
+		}
+		<div class="flex flex-col gap-6">
+			for _, p := range d.Posts {
+				<article
+					id={ "post-" + p.ID.String() }
+					class={ "card bg-base-100 shadow-sm", templ.KV("border-l-4 border-warning", p.Highlight) }
+				>
+					<div class="card-body gap-3">
+						<div class="flex items-center justify-between text-sm">
+							<span class={ "badge badge-soft", updateKindClass(p) }>{ updateKind(p) }</span>
+							<time class="opacity-60" datetime={ p.Published.UTC().Format(time.RFC3339) }>
+								{ p.Published.UTC().Format("January 2, 2006") }
+							</time>
+						</div>
+						<h2 class="card-title text-2xl">{ p.Title }</h2>
+						<!-- body_html is the server's own render of the Markdown, cleaned to a short list of tags. -->
+						<div class="prose max-w-none">
+							@templ.Raw(p.BodyHTML)
+						</div>
+					</div>
+				</article>
+			}
+		</div>
+		if d.Pages > 1 {
+			<nav class="flex items-center justify-between mt-8">
+				if d.Page > 1 {
+					<a class="btn btn-sm" href={ updatesPageURL(d.Page - 1) }>← Newer</a>
+				} else {
+					<span></span>
+				}
+				<span class="text-sm opacity-60">Page { strconv.Itoa(d.Page) } of { strconv.Itoa(d.Pages) }</span>
+				if d.Page < d.Pages {
+					<a class="btn btn-sm" href={ updatesPageURL(d.Page + 1) }>Older →</a>
+				} else {
+					<span></span>
+				}
+			</nav>
+		}
+	</div>
+}

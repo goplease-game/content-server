@@ -27,6 +27,13 @@ definitions:
         type: boolean
       name:
         type: string
+      per_round:
+        description: |-
+          PerRound makes the ability work at most once per round: its cooldown
+          lasts until the next round starts instead of ticking down at the end
+          of the unit's own turns. A PerRound ability always has Cooldown 1:
+          the cooldown only marks it as used this round.
+        type: boolean
       range:
         type: integer
       tags:
@@ -502,6 +509,46 @@ definitions:
     - PlayerTypeUser
     - PlayerTypeGuest
     - PlayerTypeBot
+  ds.Post:
+    properties:
+      body:
+        description: Body is Markdown, as an admin writes it.
+        type: string
+      body_html:
+        description: |-
+          BodyHTML is the HTML the body renders to, which the game client
+          draws: only the tags app/postdoc lets through.
+        type: string
+      created_at:
+        type: string
+      highlight:
+        description: Highlight asks the client to make the entry stand out.
+        type: boolean
+      id:
+        type: string
+      kind:
+        $ref: '#/definitions/ds.PostKind'
+      published:
+        description: Published is when players get to see the entry; it may be ahead.
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: string
+      version:
+        description: |-
+          Version is the game version a changelog is for, such as "0.6.0";
+          empty if none.
+        type: string
+    type: object
+  ds.PostKind:
+    enum:
+    - announcement
+    - changelog
+    type: string
+    x-enum-varnames:
+    - PostAnnouncement
+    - PostChangelog
   ds.Topic:
     properties:
       created_at:
@@ -734,6 +781,31 @@ definitions:
           party.
         type: string
     type: object
+  request.CreatePost:
+    properties:
+      body:
+        description: |-
+          Body is Markdown: paragraphs, headings (#, ##, ###), lists, rules
+          (---), **bold**, [links](https://…) and colour as
+          <span style="color:#rrggbb">…</span>.
+        type: string
+      highlight:
+        type: boolean
+      kind:
+        allOf:
+        - $ref: '#/definitions/ds.PostKind'
+        enum:
+        - announcement
+        - changelog
+      published:
+        description: Published is when players get to see the entry; now if not set.
+        type: string
+      title:
+        type: string
+      version:
+        description: Version is the game version a changelog is for, such as "0.6.0".
+        type: string
+    type: object
   request.DeleteUser:
     properties:
       password:
@@ -782,6 +854,12 @@ definitions:
   request.PasswordResetRequest:
     properties:
       email:
+        type: string
+    type: object
+  request.PreviewPostBody:
+    properties:
+      body:
+        description: Body is Markdown.
         type: string
     type: object
   request.RejectChangeRequest:
@@ -837,6 +915,25 @@ definitions:
       description:
         type: string
       name:
+        type: string
+    type: object
+  request.UpdatePost:
+    properties:
+      body:
+        type: string
+      highlight:
+        type: boolean
+      kind:
+        allOf:
+        - $ref: '#/definitions/ds.PostKind'
+        enum:
+        - announcement
+        - changelog
+      published:
+        type: string
+      title:
+        type: string
+      version:
         type: string
     type: object
   request.UpdateUserFeedback:
@@ -914,6 +1011,15 @@ definitions:
           $ref: '#/definitions/response.EventLog'
         type: array
     type: object
+  response.FilterPosts:
+    properties:
+      count:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/ds.Post'
+        type: array
+    type: object
   response.FilterTopics:
     properties:
       count:
@@ -946,6 +1052,11 @@ definitions:
       expires_at:
         type: string
       ticket:
+        type: string
+    type: object
+  response.PreviewPostBody:
+    properties:
+      html:
         type: string
     type: object
   response.Status:
@@ -2027,6 +2138,248 @@ paths:
       summary: Get the default party
       tags:
       - parties
+  /posts/:
+    get:
+      operationId: FilterPosts
+      parameters:
+      - description: Kind keeps only entries of the kind; empty keeps all.
+        enum:
+        - announcement
+        - changelog
+        in: query
+        name: kind
+        type: string
+        x-enum-varnames:
+        - PostAnnouncement
+        - PostChangelog
+      - in: query
+        name: page
+        type: integer
+      - in: query
+        name: per_page
+        type: integer
+      - description: Scheduled lists entries not published yet too; admins only.
+        in: query
+        name: scheduled
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.FilterPosts'
+        "401":
+          description: Scheduled asked by not an admin
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      summary: List posts
+      tags:
+      - posts
+    post:
+      consumes:
+      - application/json
+      operationId: CreatePost
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreatePost'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/ds.Post'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "401":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Create a post
+      tags:
+      - posts
+  /posts/{id}/:
+    delete:
+      operationId: DeletePost
+      parameters:
+      - description: Post ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Status'
+        "401":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete a post
+      tags:
+      - posts
+    get:
+      operationId: GetPost
+      parameters:
+      - description: Post ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: |-
+          Scheduled finds the entry even if it is not published yet; admins
+          only.
+        in: query
+        name: scheduled
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ds.Post'
+        "401":
+          description: Scheduled asked by not an admin
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      summary: Get a post
+      tags:
+      - posts
+    patch:
+      consumes:
+      - application/json
+      operationId: UpdatePost
+      parameters:
+      - description: Post ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdatePost'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ds.Post'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "401":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Update a post
+      tags:
+      - posts
+  /posts/preview/:
+    post:
+      consumes:
+      - application/json
+      operationId: PreviewPostBody
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.PreviewPostBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.PreviewPostBody'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "401":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "422":
+          description: What the client cannot draw
+          schema:
+            $ref: '#/definitions/handler.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.Error'
+      security:
+      - ApiKeyAuth: []
+      summary: Render a post's body
+      tags:
+      - posts
   /topics/:
     get:
       consumes:

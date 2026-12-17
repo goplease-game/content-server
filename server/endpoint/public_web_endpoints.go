@@ -3,6 +3,7 @@ package endpoint
 // PublicWebEndpoints registers all public-facing web endpoints that do not require authentication.
 func (r *Router) PublicWebEndpoints() {
 	r.GET("/", r.handler.Home)
+	r.GET("/updates/", r.handler.UpdatesView)
 
 	// User authentication and registration
 	r.GET("/users/sign-up/", r.handler.UserSignUpView)
