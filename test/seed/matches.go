@@ -28,18 +28,36 @@ type seedPlayer struct {
 // matchmaking games between two users are ranked, as on the game server.
 // Requires at least two active users: seed users first.
 func (s *Seed) Matches(ctx context.Context, count int) error {
+	return s.seedMatches(ctx, "seed matches", count, func(users []seedPlayer) *ds.GameMatch {
+		if random.Int(1, 100) <= 20 {
+			return randomEndlessRun(users)
+		}
+		return randomMatch(users)
+	})
+}
+
+// EndlessRuns seeds the database with `count` endless runs of existing
+// users, spread over the last year as Matches are, for the endless
+// leaderboard. Requires at least two active users: seed users first.
+func (s *Seed) EndlessRuns(ctx context.Context, count int) error {
+	return s.seedMatches(ctx, "seed endless runs", count, randomEndlessRun)
+}
+
+// seedMatches stores count matches that newMatch builds between existing
+// users; what names the seed in errors.
+func (s *Seed) seedMatches(ctx context.Context, what string, count int, newMatch func([]seedPlayer) *ds.GameMatch) error {
 	if count < 1 {
-		return fmt.Errorf("seed matches: %w", ErrInvalidCount)
+		return fmt.Errorf("%s: %w", what, ErrInvalidCount)
 	}
 
 	var users []seedPlayer
 	err := pgxscan.Select(ctx, s.db, &users,
 		`SELECT id, username FROM users WHERE deleted_at IS NULL ORDER BY RANDOM() LIMIT 200`)
 	if err != nil {
-		return fmt.Errorf("seed matches: load users: %w", err)
+		return fmt.Errorf("%s: load users: %w", what, err)
 	}
 	if len(users) < 2 {
-		return fmt.Errorf("seed matches: need at least 2 active users: %w", ErrNoRows)
+		return fmt.Errorf("%s: need at least 2 active users: %w", what, ErrNoRows)
 	}
 
 	var eg errgroup.Group
@@ -47,7 +65,7 @@ func (s *Seed) Matches(ctx context.Context, count int) error {
 
 	for range count {
 		eg.Go(func() error {
-			m := randomMatch(users)
+			m := newMatch(users)
 
 			return s.repo.WithTx(ctx, func(ctx context.Context) error {
 				_, err := s.repo.CreateGameMatch(ctx, m)
@@ -67,6 +85,7 @@ func randomMatch(users []seedPlayer) *ds.GameMatch {
 
 	m := &ds.GameMatch{
 		ID:                ds.NewID(),
+		Mode:              ds.GameModeVersus,
 		EndReason:         randomEndReason(),
 		Rounds:            rounds,
 		GameServerVersion: "seed",
@@ -104,6 +123,44 @@ func randomMatch(users []seedPlayer) *ds.GameMatch {
 		r.Party = randomPartySnapshot(r.Won)
 	}
 	m.Results = results
+
+	return m
+}
+
+// randomEndlessRun builds one endless run of a user against the bot. A run
+// always ends with the heroes beaten; it scores, as on the game server, 50
+// a round survived and 100 a level of each enemy killed.
+func randomEndlessRun(users []seedPlayer) *ds.GameMatch {
+	endedAt := randomEndedAt(time.Now())
+	rounds := random.Int(2, 30)
+	startedAt := endedAt.Add(-time.Duration(rounds*random.Int(40, 120)) * time.Second)
+
+	m := &ds.GameMatch{
+		ID:                ds.NewID(),
+		Mode:              ds.GameModeEndless,
+		EndReason:         ds.MatchEndReasonNormal,
+		Rounds:            rounds,
+		GameServerVersion: "seed",
+		StartedAt:         startedAt,
+		EndedAt:           endedAt,
+		CreatedAt:         endedAt,
+	}
+	if random.Int(1, 100) <= 10 {
+		m.EndReason = ds.MatchEndReasonSurrender
+	}
+
+	runner := userResult(users[random.Int(0, len(users)-1)])
+	runner.Score = (rounds-1)*50 + random.Int(rounds, rounds*4)*100
+	runner.Party = randomPartySnapshot(false)
+	enemies := ds.MatchResult{PlayerType: ds.PlayerTypeBot, Name: random.Element(seedBotNames)}
+
+	m.Results = []ds.MatchResult{runner, enemies}
+	for i := range m.Results {
+		r := &m.Results[i]
+		r.MatchID = m.ID
+		r.PlayerID = ds.NewID()
+		r.ClientVersion = "seed"
+	}
 
 	return m
 }
