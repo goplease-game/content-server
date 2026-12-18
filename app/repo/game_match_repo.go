@@ -23,10 +23,10 @@ func (r *Repo) CreateGameMatch(ctx context.Context, m *ds.GameMatch) (created bo
 	defer span.End()
 
 	tag, err := r.getDB(ctx).Exec(ctx, `
-		INSERT INTO game_matches (id, ranked, end_reason, rounds, game_server_version, started_at, ended_at, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+		INSERT INTO game_matches (id, mode, ranked, end_reason, rounds, game_server_version, started_at, ended_at, created_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 		ON CONFLICT (id) DO NOTHING`,
-		m.ID, m.Ranked, m.EndReason, m.Rounds, m.GameServerVersion, m.StartedAt, m.EndedAt, m.CreatedAt,
+		m.ID, m.Mode, m.Ranked, m.EndReason, m.Rounds, m.GameServerVersion, m.StartedAt, m.EndedAt, m.CreatedAt,
 	)
 	if err != nil {
 		return false, fmt.Errorf("insert game match: %w", err)
@@ -64,7 +64,7 @@ func (r *Repo) FilterUserMatches(ctx context.Context, f ds.MatchesFilter) (match
 	defer span.End()
 
 	count, err = r.filter("game_matches m", "m").
-		columns("m.id AS match_id", "m.ranked", "m.end_reason", "m.rounds", "m.started_at", "m.ended_at",
+		columns("m.id AS match_id", "m.mode", "m.ranked", "m.end_reason", "m.rounds", "m.started_at", "m.ended_at",
 			"own.won", "own.score").
 		join("JOIN match_results own ON own.match_id = m.id AND own.user_id = ?", f.UserID).
 		order("ended_at", "desc").
@@ -85,9 +85,21 @@ func (r *Repo) FilterUserMatches(ctx context.Context, f ds.MatchesFilter) (match
 // It returns the first limit places plus the place of user me, if me has a
 // ranked win in the period (me may be nil). Ranking everyone costs no more
 // than the top alone: the best win of every user is needed either way.
-func (r *Repo) Leaderboard(ctx context.Context, from, to time.Time, limit int, me ds.ID) (entries []ds.LeaderboardEntry, err error) {
+//
+// For the endless mode it ranks each user's best endless run instead, won
+// or not: a run always ends in a loss.
+func (r *Repo) Leaderboard(
+	ctx context.Context, mode ds.GameMode, from, to time.Time, limit int, me ds.ID,
+) (entries []ds.LeaderboardEntry, err error) {
 	_, span := r.tracer.Start(ctx, "Leaderboard")
 	defer span.End()
+
+	// Each mode's matches, written out so the planner sees the condition of
+	// the mode's partial index.
+	matches := "m.ranked AND r.won"
+	if mode == ds.GameModeEndless {
+		matches = "m.mode = 'endless'"
+	}
 
 	err = pgxscan.Select(ctx, r.getDB(ctx), &entries, `
 		WITH best AS (
@@ -96,8 +108,7 @@ func (r *Repo) Leaderboard(ctx context.Context, from, to time.Time, limit int, m
 			FROM match_results r
 			JOIN game_matches m ON m.id = r.match_id
 			JOIN users u ON u.id = r.user_id
-			WHERE m.ranked
-			  AND r.won
+			WHERE `+matches+`
 			  AND r.user_id IS NOT NULL
 			  AND u.deleted_at IS NULL
 			  AND m.ended_at >= $1

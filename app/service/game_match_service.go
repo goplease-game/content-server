@@ -38,7 +38,7 @@ var (
 	ErrUserNotFound = app.ErrNotFound("user not found")
 
 	// ErrGameMatchNotFound is returned for a match that does not exist or
-	// is not ranked: only ranked matches are public.
+	// is not public: only ranked matches and endless runs are.
 	ErrGameMatchNotFound = app.ErrNotFound("match not found")
 )
 
@@ -80,6 +80,8 @@ func (s *Service) validateGameMatch(ctx context.Context, m *ds.GameMatch) error 
 	ie := app.NewInputError()
 
 	ie.AddIf(m.ID.IsNil(), "id", "is required")
+	ie.AddIf(!m.Mode.Valid(), "mode", "is invalid")
+	ie.AddIf(m.Mode == ds.GameModeEndless && m.Ranked, "ranked", "endless runs are never ranked")
 	ie.AddIf(!m.EndReason.Valid(), "end_reason", "is invalid")
 	ie.AddIf(m.Rounds < 0, "rounds", "must not be negative")
 	ie.AddIf(m.StartedAt.IsZero(), "started_at", "is required")
@@ -144,6 +146,8 @@ func (s *Service) validateGameMatch(ctx context.Context, m *ds.GameMatch) error 
 	}
 
 	ie.AddIf(winners > 1, "results", "must have at most one winner")
+	ie.AddIf(m.Mode == ds.GameModeEndless && m.Results[1].PlayerType != ds.PlayerTypeBot,
+		"results", "an endless run's second player must be the bot")
 	ie.AddIf(m.Ranked && len(seenUsers) != ds.MatchPlayers, "ranked", "ranked matches must be played by two users")
 
 	if ie.Has() {
@@ -159,6 +163,20 @@ func (s *Service) Leaderboard(ctx context.Context, t ds.LeaderboardType, me ds.I
 	ctx, span := s.tracer.Start(ctx, "Leaderboard")
 	defer span.End()
 
+	return s.leaderboard(ctx, ds.GameModeVersus, t, me)
+}
+
+// EndlessLeaderboard returns the top places of the given period, ranked by
+// each user's best endless run, and the place of user me (nil for a guest).
+func (s *Service) EndlessLeaderboard(ctx context.Context, t ds.LeaderboardType, me ds.ID) (*ds.Leaderboard, error) {
+	ctx, span := s.tracer.Start(ctx, "EndlessLeaderboard")
+	defer span.End()
+
+	return s.leaderboard(ctx, ds.GameModeEndless, t, me)
+}
+
+// leaderboard ranks the given mode's matches of the period.
+func (s *Service) leaderboard(ctx context.Context, mode ds.GameMode, t ds.LeaderboardType, me ds.ID) (*ds.Leaderboard, error) {
 	now := time.Now()
 
 	var from time.Time
@@ -177,7 +195,7 @@ func (s *Service) Leaderboard(ctx context.Context, t ds.LeaderboardType, me ds.I
 
 	// Leave headroom for matches whose end time is slightly ahead of this
 	// server's clock (see matchClockSkew), so they show up right away.
-	entries, err := s.db.Leaderboard(ctx, from, now.Add(matchClockSkew), leaderboardSize, me)
+	entries, err := s.db.Leaderboard(ctx, mode, from, now.Add(matchClockSkew), leaderboardSize, me)
 	if err != nil {
 		return nil, err
 	}
@@ -220,8 +238,9 @@ func truncate(s string, n int) string {
 	return string([]rune(s)[:n])
 }
 
-// GetGameMatch returns a ranked match with both sides' results and parties.
-// Other matches are not public: it returns ErrGameMatchNotFound for them.
+// GetGameMatch returns a ranked match or an endless run, with both sides'
+// results and parties. Other matches are not public: it returns
+// ErrGameMatchNotFound for them.
 func (s *Service) GetGameMatch(ctx context.Context, id ds.ID) (*ds.GameMatch, error) {
 	ctx, span := s.tracer.Start(ctx, "GetGameMatch")
 	defer span.End()
@@ -233,7 +252,7 @@ func (s *Service) GetGameMatch(ctx context.Context, id ds.ID) (*ds.GameMatch, er
 	if err != nil {
 		return nil, err
 	}
-	if !m.Ranked {
+	if !m.Ranked && m.Mode != ds.GameModeEndless {
 		return nil, ErrGameMatchNotFound
 	}
 

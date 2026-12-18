@@ -15,6 +15,7 @@ func (f *Factory) NewGameMatch(overrideOpt ...ds.GameMatch) (m *ds.GameMatch) {
 
 	m = &ds.GameMatch{
 		ID:                ds.NewID(),
+		Mode:              ds.GameModeVersus,
 		Ranked:            false,
 		EndReason:         ds.MatchEndReasonNormal,
 		Rounds:            random.Int(3, 10),

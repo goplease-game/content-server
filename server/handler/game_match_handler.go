@@ -74,6 +74,38 @@ func (h *Handler) Leaderboard(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, data)
 }
 
+// EndlessLeaderboard returns the top 10 of the given period, ranked by each
+// user's best endless run. For a signed-in user (session cookie or bearer
+// token) it also returns their own place in "me", even when it is outside
+// the top.
+//
+//	@ID			EndlessLeaderboard
+//	@Summary	Get endless leaderboard
+//	@Tags		matches
+//	@Produce	json
+//	@Param		type	path		string	true	"Period"	Enums(today, week, month, year)
+//	@Success	200		{object}	ds.Leaderboard
+//	@Failure	400		{object}	Error
+//	@Failure	500		{object}	Error
+//	@Router		/leaderboard/endless/{type}/ [get]
+func (h *Handler) EndlessLeaderboard(w http.ResponseWriter, r *http.Request) {
+	ctx, span := h.tracer.Start(r.Context(), "EndlessLeaderboard")
+	defer span.End()
+
+	me := ds.NilID
+	if u := ds.UserFromContext(ctx); u != nil {
+		me = u.ID
+	}
+
+	data, err := h.service.EndlessLeaderboard(ctx, ds.LeaderboardType(r.PathValue("type")), me)
+	if err != nil {
+		Abort(w, r, err)
+		return
+	}
+
+	jsonOK(w, data)
+}
+
 // FilterUserMatches returns a page of a user's match history, newest first.
 //
 //	@ID			FilterUserMatches
@@ -114,11 +146,11 @@ func (h *Handler) FilterUserMatches(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, response.NewFilterUserMatches(matches, count))
 }
 
-// GetGameMatch returns a ranked match with both sides' results and the
-// parties they fielded, as they were at the match start.
+// GetGameMatch returns a ranked match or an endless run with both sides'
+// results and the parties they fielded, as they were at the match start.
 //
 //	@ID			GetGameMatch
-//	@Summary	Get a ranked match
+//	@Summary	Get a ranked match or an endless run
 //	@Tags		matches
 //	@Produce	json
 //	@Param		id	path		string	true	"Match ID"
