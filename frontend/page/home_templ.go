@@ -13,6 +13,8 @@ type HomeData struct {
 	Data  map[string]string
 }
 
+// Home shows the game. It fills whatever room the page has: Ebitengine lays
+// it out at the iframe's size, and scales it down below its 1000x750 minimum.
 func Home(d HomeData) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -34,7 +36,7 @@ func Home(d HomeData) templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"bg-base-100 card-body\"><iframe src=\"https://game.gopl.dev/game.html\" width=\"1000\" height=\"750\"></iframe></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<iframe src=\"https://game.gopl.dev/game.html\" class=\"block flex-1 w-full border-0\" allow=\"fullscreen\" allowfullscreen></iframe>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

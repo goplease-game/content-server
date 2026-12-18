@@ -55,5 +55,6 @@ func (h *Handler) Home(w http.ResponseWriter, r *http.Request) {
 		Title: "Welcome",
 		Body:  page.Home(data),
 		User:  frontend.NewUser(ds.UserFromContext(r.Context())),
+		Wide:  true,
 	}))
 }
