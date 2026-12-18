@@ -5,9 +5,9 @@ type HomeData struct {
     Data map[string]string
 }
 
+// Home shows the game. It fills whatever room the page has: Ebitengine lays
+// it out at the iframe's size, and scales it down below its 1000x750 minimum.
 templ Home(d HomeData) {
-<div class="bg-base-100 card-body">
-    <iframe src="https://game.gopl.dev/game.html" width="1000" height="750"></iframe>
-</div>
+<iframe src="https://game.gopl.dev/game.html" class="block flex-1 w-full border-0" allow="fullscreen" allowfullscreen></iframe>
 }
 

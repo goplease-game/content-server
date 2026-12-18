@@ -99,11 +99,17 @@ templ Default(d Data) {
 				</div>
 			</header>
 
+            if d.Wide {
+            <main class="flex-1 flex flex-col w-full">
+                @d.Body
+            </main>
+            } else {
             <main class="flex-1 max-w-6xl mx-auto justify-center">
                 <div class="gap-8 p-4">
                     @d.Body
                 </div>
             </main>
+            }
 
             <footer>
                 <div class="grid grid-cols-3 max-w-6xl mx-auto">

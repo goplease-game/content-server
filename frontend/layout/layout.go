@@ -14,4 +14,7 @@ type Data struct {
 	MetaKeywords    string
 	Body            templ.Component
 	User            *frontend.User
+	// Wide lets Body fill the space between the header and the footer,
+	// instead of sitting in the narrow centered column.
+	Wide bool
 }
